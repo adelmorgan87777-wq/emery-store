@@ -1,0 +1,590 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>سلة المشتريات | مصنع Emery</title>
+    <link rel="stylesheet" href="style.css" />
+    <link rel="stylesheet" href="https://cloudflare.com" />
+    <link rel="icon" type="image/jpeg" href="images/logo.jpeg">
+<link rel="apple-touch-icon" href="images/logo.jpeg">
+    <style>
+      .cart-page-section {
+        padding: 40px 0 70px;
+        width: 100%;
+        overflow-x: hidden;
+      }
+      .cart-layout-grid {
+        display: grid;
+        grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr);
+        gap: 25px;
+        align-items: start;
+        width: 100%;
+      }
+      .cart-items-card,
+      .checkout-summary-card {
+        background: #ffffff;
+        border: 1px solid #eeeeee;
+        border-radius: 10px;
+        padding: 22px;
+        box-shadow: 0 4px 15px rgba(0, 0, 0, 0.04);
+        width: 100%;
+        min-width: 0;
+        box-sizing: border-box;
+      }
+      .cart-item-row {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 12px;
+        border-bottom: 1px solid #f0f0f0;
+        padding: 14px 0;
+      }
+      .cart-item-row:last-child {
+        border-bottom: none;
+      }
+      .cart-item-info {
+        display: flex;
+        align-items: center;
+        gap: 14px;
+        flex: 1;
+        min-width: 0;
+      }
+      .cart-item-info img {
+        width: 68px;
+        height: 80px;
+        object-fit: cover;
+        border-radius: 6px;
+        border: 1px solid #eeeeee;
+        flex-shrink: 0;
+      }
+      .cart-item-details h4 {
+        font-size: 15px;
+        font-weight: 700;
+        color: #242424;
+        margin-bottom: 5px;
+        word-break: break-word;
+      }
+      .item-unit-price {
+        font-size: 14px;
+        font-weight: 800;
+        color: #a8205a;
+      }
+      .cart-qty-controls {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        margin-top: 8px;
+        background: #f8f8f8;
+        border: 1px solid #e5e5e5;
+        border-radius: 5px;
+        padding: 2px 6px;
+      }
+      .cart-qty-controls button {
+        width: 24px;
+        height: 24px;
+        border: none;
+        background: transparent;
+        font-weight: 800;
+        font-size: 15px;
+        cursor: pointer;
+        color: #333333;
+      }
+      .btn-remove-cart-item {
+        background: #fff0f5;
+        color: #c62828;
+        border: none;
+        width: 34px;
+        height: 34px;
+        border-radius: 6px;
+        cursor: pointer;
+        flex-shrink: 0;
+        transition: 0.2s;
+      }
+      .btn-remove-cart-item:hover {
+        background: #c62828;
+        color: #ffffff;
+      }
+      .empty-cart-state {
+        grid-column: 1 / -1;
+        text-align: center;
+        padding: 60px 20px;
+        background: #fafafa;
+        border-radius: 10px;
+        border: 1px dashed #dddddd;
+      }
+      .empty-cart-state i {
+        font-size: 50px;
+        color: #dddddd;
+        margin-bottom: 15px;
+      }
+      .checkout-summary-card input,
+      .checkout-summary-card select,
+      .checkout-summary-card button {
+        width: 100%;
+        max-width: 100%;
+        box-sizing: border-box;
+      }
+      .alert-banned {
+        background: #ffebee;
+        color: #c62828;
+        font-size: 12px;
+        font-weight: 700;
+        padding: 8px 10px;
+        border-radius: 5px;
+        margin-top: 6px;
+        border: 1px solid #ffcdd2;
+      }
+      @media (max-width: 900px) {
+        .cart-layout-grid {
+          grid-template-columns: 1fr;
+        }
+      }
+    </style>
+  </head>
+  <body></body>
+</html>
+<!-- الهيدر الموحد -->
+<header class="site-header">
+  <div class="container header-wrapper">
+    <button
+      type="button"
+      class="mobile-menu-toggle"
+      onclick="openMobileDrawer()"
+      aria-label="Menu"
+    >
+      <span>MENU</span>
+      <svg
+        width="20"
+        height="20"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2.2"
+        stroke-linecap="round"
+      >
+        <line x1="3" y1="6" x2="21" y2="6"></line>
+        <line x1="3" y1="12" x2="21" y2="12"></line>
+        <line x1="3" y1="18" x2="21" y2="18"></line>
+      </svg>
+    </button>
+
+    <div class="logo">
+      <a href="index.html">
+        <img
+          src="images/logo.jpeg"
+          alt="EMERY"
+          onerror="
+            this.style.display = 'none';
+            this.parentElement.innerHTML =
+              '<strong style=\'font-size:24px;color:#a8205a;\'>EMERY</strong>';
+          "
+        />
+      </a>
+    </div>
+
+    <nav class="main-navigation">
+      <ul class="nav-list">
+        <li><a href="index.html">الرئيسية</a></li>
+        <li class="has-dropdown">
+          <a href="category.html?cat=all"
+            >النساء <i class="fas fa-chevron-down" style="font-size: 11px"></i
+          ></a>
+          <ul class="dropdown-menu">
+            <li><a href="category.html?cat=all">جميع المنتجات</a></li>
+            <li><a href="category.html?cat=bra">حمالات الصدر (Bras)</a></li>
+            <li>
+              <a href="category.html?cat=panty">الاندرات والملابس الداخلية</a>
+            </li>
+            <li><a href="category.html?cat=set">الأطقم الكاملة</a></li>
+            <li><a href="category.html?cat=lingerie">اللانجيري الفاخر</a></li>
+          </ul>
+        </li>
+        <li><a href="index.html#about-section">من نحن</a></li>
+        <li><a href="index.html#contact-section">تواصل معنا</a></li>
+      </ul>
+    </nav>
+
+    <div class="header-tools">
+      <a href="account.html" class="tool-item login-text" title="حسابي">
+        <svg
+          class="mobile-user-icon"
+          width="20"
+          height="20"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.8"
+        >
+          <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" />
+          <circle cx="12" cy="7" r="4" />
+        </svg>
+        <span id="userHeaderLabel">تسجيل الدخول / إنشاء حساب</span>
+      </a>
+      <a href="cart.html" class="tool-item cart-group" title="سلة المشتريات">
+        <span class="cart-amount" id="headerCartTotal">EGP 0.00</span>
+        <div class="cart-icon-wrap">
+          <svg
+            width="21"
+            height="21"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.8"
+          >
+            <circle cx="9" cy="21" r="1" />
+            <circle cx="20" cy="21" r="1" />
+            <path
+              d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"
+            />
+          </svg>
+          <span class="tool-badge" id="cartCount">0</span>
+        </div>
+      </a>
+      <a href="wishlist.html" class="tool-item" title="المفضلة">
+        <svg
+          width="20"
+          height="20"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.8"
+        >
+          <path
+            d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"
+          />
+        </svg>
+        <span class="tool-badge" id="wishlistCount">0</span>
+      </a>
+    </div>
+  </div>
+</header>
+
+<!-- القائمة الجانبية للموبايل -->
+<div
+  id="mobileDrawerOverlay"
+  class="mobile-drawer-overlay"
+  onclick="closeMobileDrawer()"
+></div>
+<div id="mobileDrawerBox" class="mobile-drawer-box">
+  <div class="drawer-search-bar">
+    <i class="fas fa-search" style="color: #888"></i>
+    <input
+      type="text"
+      placeholder="ابحثي عن موديل..."
+      onkeyup="
+        if (event.key === 'Enter') {
+          closeMobileDrawer();
+          location.href = 'category.html?cat=all';
+        }
+      "
+    />
+    <span
+      onclick="closeMobileDrawer()"
+      style="font-size: 26px; cursor: pointer; color: #555; line-height: 1"
+      >&times;</span
+    >
+  </div>
+  <div class="drawer-tabs-row">
+    <button
+      type="button"
+      class="drawer-tab-btn active"
+      id="tabMenuBtn"
+      onclick="switchDrawerTab('menu')"
+    >
+      MENU
+    </button>
+    <button
+      type="button"
+      class="drawer-tab-btn"
+      id="tabCatBtn"
+      onclick="switchDrawerTab('cats')"
+    >
+      CATEGORIES
+    </button>
+  </div>
+  <ul class="drawer-links-list" id="drawerMenuList">
+    <li><a href="index.html">الرئيسية</a></li>
+    <li><a href="category.html?cat=all">جميع المنتجات</a></li>
+    <li>
+      <a href="wishlist.html"
+        ><span>المفضلة (WISHLIST)</span>
+        <i class="far fa-heart" style="color: #a8205a"></i
+      ></a>
+    </li>
+    <li>
+      <a href="cart.html"
+        ><span>سلة المشتريات (CART)</span>
+        <i class="fas fa-shopping-bag" style="color: #a8205a"></i
+      ></a>
+    </li>
+    <li>
+      <a href="account.html"
+        ><span>تسجيل الدخول / حسابي</span> <i class="far fa-user"></i
+      ></a>
+    </li>
+  </ul>
+  <ul class="drawer-links-list" id="drawerCatsList" style="display: none">
+    <li><a href="category.html?cat=all">جميع الموديلات</a></li>
+    <li><a href="category.html?cat=bra">حمالات الصدر (Bras)</a></li>
+    <li><a href="category.html?cat=panty">الاندرات والملابس الداخلية</a></li>
+    <li><a href="category.html?cat=set">الأطقم الكاملة (Sets)</a></li>
+    <li><a href="category.html?cat=lingerie">اللانجيري الفاخر</a></li>
+  </ul>
+</div>
+<!-- محتوى السلة الكاملة -->
+<section class="cart-page-section">
+  <div class="container">
+    <div class="centered-title-box">
+      <h2 class="lux-underline-title">سلة المشتريات وإتمام الطلب</h2>
+    </div>
+
+    <div class="cart-layout-grid" id="cartMainContent">
+      <div class="cart-items-card" id="cartItemsListContainer"></div>
+      <div class="checkout-summary-card" id="checkoutFormContainer"></div>
+    </div>
+  </div>
+</section>
+
+<!-- الفوتر البينك الفاتح -->
+<footer class="soft-pink-footer">
+  <div class="container">
+    <div class="soft-footer-grid">
+      <div class="soft-footer-col">
+        <h4>عناوين إيميري</h4>
+        <p>
+          <i
+            class="fas fa-map-marker-alt"
+            style="color: #a8205a; margin-left: 6px"
+          ></i>
+          <strong>المصنع الرئيسي:</strong> مدينة بدر، المنطقة الصناعية، القاهرة،
+          مصر.
+        </p>
+        <p>
+          <i
+            class="fas fa-phone-alt"
+            style="color: #a8205a; margin-left: 6px"
+          ></i>
+          <strong>تليفون / واتساب:</strong> 01225132219
+        </p>
+      </div>
+      <div class="soft-footer-col" style="text-align: center">
+        <h4>تواصلي معنا عبر البريد الإلكتروني</h4>
+        <p style="font-size: 16px; font-weight: 600; direction: ltr">
+          <i class="far fa-envelope" style="margin-right: 6px"></i>
+          info@emeryegypt.com
+        </p>
+      </div>
+      <div class="soft-footer-col">
+        <h4>خدمة العملاء</h4>
+        <ul>
+          <li><a href="cart.html">الشحن والتوصيل</a></li>
+          <li><a href="cart.html">طرق الدفع</a></li>
+          <li><a href="account.html">متابعة الطلبات</a></li>
+          <li><a href="wishlist.html">قائمة المفضلة</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="footer-logo-corner">
+      <a href="index.html"><img src="images/logo.jpeg" alt="EMERY" /></a>
+    </div>
+  </div>
+</footer>
+
+<!-- زر الواتساب الدائري الأخضر -->
+ <a href="https://wa.me" 
+       target="_blank" 
+       rel="noopener noreferrer" 
+       class="whatsapp-float" 
+       aria-label="تواصل واتساب">
+        <svg viewBox="0 0 32 32" width="32" height="32" fill="#ffffff">
+            <path d="M16.004 3.2c-7.06 0-12.8 5.74-12.8 12.8 0 2.256.59 4.46 1.71 6.404L3.09 29.05l6.816-1.788a12.74 12.74 0 0 0 6.098 1.552h.006c7.058 0 12.796-5.74 12.796-12.8 0-3.42-1.332-6.634-3.75-9.052A12.716 12.716 0 0 0 16.004 3.2zm0 23.456h-.004a10.62 10.62 0 0 1-5.414-1.482l-.388-.23-4.044 1.06 1.08-3.942-.254-.404a10.606 10.606 0 0 1-1.628-5.658c0-5.868 4.776-10.644 10.65-10.644 2.844 0 5.516 1.108 7.526 3.12a10.576 10.576 0 0 1 3.116 7.528c0 5.868-4.776 10.652-10.642 10.652zm5.842-7.972c-.32-.16-1.894-.934-2.188-1.04-.294-.108-.508-.16-.72.16-.214.32-.826 1.04-1.014 1.254-.186.214-.374.24-.694.08-.32-.16-1.352-.498-2.574-1.588-.952-.848-1.594-1.896-1.78-2.216-.188-.32-.02-.494.14-.652.144-.144.32-.374.48-.56.16-.188.214-.32.32-.534.106-.214.054-.4-.026-.56-.08-.16-.72-1.734-.988-2.374-.26-.624-.524-.54-.72-.55l-.614-.01c-.214 0-.56.08-.854.4-.294.32-1.12 1.094-1.12 2.668s1.148 3.094 1.308 3.308c.16.214 2.258 3.448 5.47 4.834.764.33 1.36.528 1.826.676.768.244 1.466.21 2.018.128.616-.092 1.894-.774 2.16-1.522.268-.748.268-1.388.188-1.522-.08-.134-.294-.214-.614-.374z"/>
+        </svg>
+    </a>
+    <script src="firebase-sync.js"></script>
+<script src="script.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            renderFullCartPage();
+        });
+
+        function renderFullCartPage() {
+            const cart = JSON.parse(localStorage.getItem('emery_cart')) || [];
+            const user = JSON.parse(localStorage.getItem('emery_user')) || null;
+            const banned = JSON.parse(localStorage.getItem('emery_banned_phones')) || [];
+            const mainGrid = document.getElementById('cartMainContent');
+            const itemsBox = document.getElementById('cartItemsListContainer');
+            const formBox = document.getElementById('checkoutFormContainer');
+
+            if (cart.length === 0) {
+                mainGrid.innerHTML = `
+                    <div class="empty-cart-state">
+                        <i class="fas fa-shopping-bag"></i>
+                        <h3 style="margin-bottom:10px; color:#333;">سلة المشتريات فارغة حالياً</h3>
+                        <p style="color:#777; margin-bottom:25px; font-size:14px;">تصفحي تشكيلة مصنع Emery وأضيفي موديلاتك المفضلة للسلة.</p>
+                        <a href="index.html" class="lux-btn">العودة للتسوق الآن</a>
+                    </div>`;
+                return;
+            }
+
+            const total = cart.reduce((sum, item) => sum + ((parseFloat(item.price) || 0) * (parseInt(item.qty) || 1)), 0);
+
+                        itemsBox.innerHTML = cart.map((item, idx) => `
+                <div class="cart-item-row">
+                    <div class="cart-item-info">
+                        <img src="${item.img || 'images/logo.jpeg'}" onerror="this.src='images/logo.jpeg'" alt="${item.name}" onclick="previewCartProduct(${idx})" style="cursor:pointer;" title="معاينة الموديل">
+                        <div class="cart-item-details">
+                            <h4 onclick="previewCartProduct(${idx})" style="cursor:pointer; text-decoration:underline; text-underline-offset:4px;" title="اضغط لمعاينة تفاصيل الموديل">${item.name}</h4>
+                            <div class="item-unit-price">EGP ${parseFloat(item.price).toFixed(2)}</div>
+                            <div class="cart-qty-controls">
+                                <button type="button" onclick="changeCartPageQty(${idx}, -1)">-</button>
+                                <span>${item.qty}</span>
+                                <button type="button" onclick="changeCartPageQty(${idx}, 1)">+</button>
+                            </div>
+                        </div>
+                    </div>
+                    <button type="button" class="btn-remove-cart-item" onclick="removeCartPageItem(${idx})" title="حذف الموديل" style="display:inline-flex; align-items:center; justify-content:center;">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round">
+                            <line x1="18" y1="6" x2="6" y2="18"></line>
+                            <line x1="6" y1="6" x2="18" y2="18"></line>
+                        </svg>
+                    </button>
+                </div>
+            `).join('');
+
+            const savedPhone = user ? user.phone : '';
+            const isBanned = banned.includes(savedPhone);
+
+            formBox.innerHTML = `
+                <h3 style="font-size:18px; margin-bottom:18px; color:#242424; border-bottom:1px solid #eeeeee; padding-bottom:10px;">
+                    ملخص الطلب وبيانات التوصيل
+                </h3>
+                <div style="display:flex; justify-content:space-between; margin-bottom:10px; font-size:14px; color:#666;">
+                    <span>عدد القطع:</span>
+                    <strong>${cart.reduce((s, i) => s + i.qty, 0)}</strong>
+                </div>
+                <div style="display:flex; justify-content:space-between; margin-bottom:20px; font-size:19px; font-weight:800; color:#a8205a; border-top:1px dashed #dddddd; padding-top:12px;">
+                    <span>الإجمالي الكلي:</span>
+                    <span>EGP ${total.toFixed(2)}</span>
+                </div>
+
+                <div class="form-group">
+                    <label>الاسم بالكامل:</label>
+                    <input type="text" id="chkName" value="${user ? user.name : ''}" placeholder="اكتبي اسمك الثلاثي">
+                </div>
+                <div class="form-group">
+                    <label>رقم الهاتف (واتساب):</label>
+                    <input type="tel" id="chkPhone" value="${savedPhone}" onkeyup="checkCartBanStatus(this.value)" placeholder="01xxxxxxxxx">
+                </div>
+                <div class="form-group">
+                    <label>عنوان التوصيل بالتفصيل:</label>
+                    <input type="text" id="chkAddr" value="${user ? user.address : ''}" placeholder="المحافظة، المنطقة، الشارع، رقم العقار">
+                </div>
+                <div class="form-group">
+                    <label>طريقة الدفع:</label>
+                    <select id="chkPay">
+                        <option value="online">دفع إلكتروني (فودافون كاش / انستا باي)</option>
+                        <option value="cod" ${isBanned ? 'disabled' : ''}>الدفع عند الاستلام ${isBanned ? '(محظور على هذا الرقم)' : ''}</option>
+                    </select>
+                    <div id="banAlertBox">${isBanned ? '<div class="alert-banned">تم حظر الدفع عند الاستلام لهذا الرقم بسبب إلغاء طلب سابق.</div>' : ''}</div>
+                </div>
+
+                <button type="button" class="lux-btn" style="border:none; border-radius:6px; background:#a8205a; font-size:15px; margin-top:10px;" onclick="confirmFullPageOrder(${total})">
+                    تأكيد وإرسال الطلب الآن
+                </button>
+            `;
+        }
+        function changeCartPageQty(idx, delta) {
+            let cart = JSON.parse(localStorage.getItem('emery_cart')) || [];
+            if (!cart[idx]) return;
+            cart[idx].qty += delta;
+            if (cart[idx].qty < 1) cart[idx].qty = 1;
+            localStorage.setItem('emery_cart', JSON.stringify(cart));
+            if (typeof syncCartUI === 'function') syncCartUI();
+            renderFullCartPage();
+        }
+
+        function removeCartPageItem(idx) {
+            let cart = JSON.parse(localStorage.getItem('emery_cart')) || [];
+            cart.splice(idx, 1);
+            localStorage.setItem('emery_cart', JSON.stringify(cart));
+            if (typeof syncCartUI === 'function') syncCartUI();
+            renderFullCartPage();
+        }
+
+        function checkCartBanStatus(phone) {
+            const banned = JSON.parse(localStorage.getItem('emery_banned_phones')) || [];
+            const isBanned = banned.includes(phone.trim());
+            const sel = document.getElementById('chkPay');
+            const box = document.getElementById('banAlertBox');
+            if (sel && box) {
+                sel.querySelector('option[value="cod"]').disabled = isBanned;
+                if (isBanned) sel.value = 'online';
+                box.innerHTML = isBanned ? '<div class="alert-banned">تم حظر الدفع عند الاستلام لهذا الرقم بسبب إلغاء طلب سابق.</div>' : '';
+            }
+        }
+
+        function confirmFullPageOrder(total) {
+            const name = document.getElementById('chkName').value.trim();
+            const phone = document.getElementById('chkPhone').value.trim();
+            const address = document.getElementById('chkAddr').value.trim();
+            const payment = document.getElementById('chkPay').value;
+            const banned = JSON.parse(localStorage.getItem('emery_banned_phones')) || [];
+
+            if (!name || !phone || !address) return alert('يرجى إكمال جميع بيانات التوصيل أولاً.');
+            if (payment === 'cod' && banned.includes(phone)) return alert('الدفع عند الاستلام محظور لهذا الرقم.');
+
+            let allOrders = JSON.parse(localStorage.getItem('emery_orders')) || [];
+            const orderId = Math.floor(1000 + Math.random() * 9000);
+            allOrders.push({ id: orderId, name, phone, address, payment, total, status: 'مؤكد' });
+            
+            localStorage.setItem('emery_orders', JSON.stringify(allOrders));
+            localStorage.setItem('emery_user', JSON.stringify({ name, phone, address }));
+            localStorage.removeItem('emery_cart');
+            
+            if (typeof syncCartUI === 'function') syncCartUI();
+            alert(payment === 'online' 
+                ? `تم تسجيل الطلب #${orderId} بنجاح! يرجى تحويل مبلغ EGP ${total.toFixed(2)} على رقم 01225132219 (فودافون كاش / انستا باي) وإرسال صورة الإيصال على واتساب المصنع.` 
+                : `تم تأكيد الطلب #${orderId} بنجاح (الدفع عند الاستلام). تنبيه: إلغاء الطلب بعد التأكيد يعرّض رقمك للحظر من الدفع عند الاستلام مستقبلاً.`);
+            window.location.href = 'index.html';
+        }
+                function previewCartProduct(idx) {
+            const cart = JSON.parse(localStorage.getItem('emery_cart')) || [];
+            const item = cart[idx];
+            if (!item) return;
+
+            // استخراج المعرّف الأساسي للموديل (قبل علامة _ الخاصة بالمقاس واللون)
+            const baseId = String(item.id || '').split('_').slice(0, 2).join('_');
+            let foundProd = null;
+
+            if (typeof emeryFullCatalog !== 'undefined') {
+                const allModels = [
+                    ...(emeryFullCatalog.bra || []),
+                    ...(emeryFullCatalog.panty || []),
+                    ...(emeryFullCatalog.set || []),
+                    ...(emeryFullCatalog.lingerie || [])
+                ];
+                foundProd = allModels.find(m => m.id === baseId || item.id.startsWith(m.id));
+            }
+
+            // إذا لم يُعثر عليه في الكتالوج، ننشئ بيانات معاينة من السلة مباشرة
+            if (!foundProd) {
+                const cleanTitle = String(item.name || 'موديل Emery').replace(/\(مقاس.*?\)/g, '').trim();
+                foundProd = {
+                    id: baseId || item.id,
+                    title: cleanTitle,
+                    price: parseFloat(item.price) || 250,
+                    img: item.img || 'images/logo.jpeg',
+                    sizes: '75,80,85,90,95,M,L,XL,XXL',
+                    colors: [{ code: '#a8205a', name: 'الأساسي', imgs: [item.img || 'images/logo.jpeg'] }]
+                };
+            }
+
+            localStorage.setItem('emery_selected_product', JSON.stringify(foundProd));
+            window.location.href = 'product.html';
+        }
+
+    </script>
+    <script src="emery-auth-engine.js?v=300"></script>
+</body>
+</html>

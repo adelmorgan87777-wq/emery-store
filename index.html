@@ -1,0 +1,713 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
+<meta http-equiv="Pragma" content="no-cache" />
+<meta http-equiv="Expires" content="0" />
+
+    <title>EMERY | مصنع إيميري للملابس الداخلية واللانجيري</title>
+    <link rel="stylesheet" href="style.css" />
+    <link rel="stylesheet" href="https://cloudflare.com" />
+    <link rel="icon" type="image/jpeg" href="images/logo.jpeg">
+<link rel="apple-touch-icon" href="images/logo.jpeg">
+  </head>
+  <body>
+    <header class="site-header">
+      <div class="container header-wrapper">
+        <button type="button" class="mobile-menu-toggle" onclick="openMobileDrawer()" aria-label="Menu">
+          <span>MENU</span>
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
+            <line x1="3" y1="6" x2="21" y2="6"></line>
+            <line x1="3" y1="12" x2="21" y2="12"></line>
+            <line x1="3" y1="18" x2="21" y2="18"></line>
+          </svg>
+        </button>
+
+        <div class="logo">
+          <a href="index.html">
+            <img src="images/logo.jpeg" alt="EMERY" onerror="this.style.display='none'; this.parentElement.innerHTML='<strong style=\'font-size:24px;color:#a8205a;\'>EMERY</strong>';" />
+          </a>
+        </div>
+
+        <nav class="main-navigation">
+          <ul class="nav-list">
+            <li><a href="index.html" class="active">الرئيسية</a></li>
+            <li class="has-dropdown">
+              <a href="category.html?cat=all">النساء <i class="fas fa-chevron-down" style="font-size: 11px"></i></a>
+              <ul class="dropdown-menu">
+                <li><a href="category.html?cat=all">جميع المنتجات</a></li>
+                <li><a href="category.html?cat=bra">حمالات الصدر (Bras)</a></li>
+                <li><a href="category.html?cat=panty">الاندرات والملابس الداخلية</a></li>
+                <li><a href="category.html?cat=set">الأطقم الكاملة</a></li>
+                <li><a href="category.html?cat=lingerie">اللانجيري الفاخر</a></li>
+              </ul>
+            </li>
+            <li><a href="#about-section">من نحن</a></li>
+            <li><a href="#contact-section">تواصل معنا</a></li>
+          </ul>
+        </nav>
+        <div class="header-tools">
+          <a href="account.html" class="tool-item login-text" title="حسابي">
+            <svg class="mobile-user-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+              <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" />
+              <circle cx="12" cy="7" r="4" />
+            </svg>
+            <span id="userHeaderLabel">تسجيل الدخول / إنشاء حساب</span>
+          </a>
+          <a href="cart.html" class="tool-item cart-group" title="سلة المشتريات">
+            <span class="cart-amount" id="headerCartTotal">EGP 0.00</span>
+            <div class="cart-icon-wrap">
+              <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                <circle cx="9" cy="21" r="1" />
+                <circle cx="20" cy="21" r="1" />
+                <path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6" />
+              </svg>
+              <span class="tool-badge" id="cartCount">0</span>
+            </div>
+          </a>
+          <a href="wishlist.html" class="tool-item" title="المفضلة">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+              <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z" />
+            </svg>
+            <span class="tool-badge" id="wishlistCount">0</span>
+          </a>
+        </div>
+      </div>
+    </header>
+  </body>
+</html>
+<!-- القائمة الجانبية للموبايل (MENU & CATEGORIES) -->
+<div
+  id="mobileDrawerOverlay"
+  class="mobile-drawer-overlay"
+  onclick="closeMobileDrawer()"
+></div>
+<div id="mobileDrawerBox" class="mobile-drawer-box">
+  <div class="drawer-search-bar">
+    <i class="fas fa-search" style="color: #888"></i>
+    <input
+      type="text"
+      placeholder="ابحثي عن موديل..."
+      onkeyup="
+        if (event.key === 'Enter') {
+          closeMobileDrawer();
+          location.href = 'category.html?cat=all';
+        }
+      "
+    />
+    <span
+      onclick="closeMobileDrawer()"
+      style="font-size: 26px; cursor: pointer; color: #555; line-height: 1"
+      >&times;</span
+    >
+  </div>
+
+  <div class="drawer-tabs-row">
+    <button
+      type="button"
+      class="drawer-tab-btn active"
+      id="tabMenuBtn"
+      onclick="switchDrawerTab('menu')"
+    >
+      MENU
+    </button>
+    <button
+      type="button"
+      class="drawer-tab-btn"
+      id="tabCatBtn"
+      onclick="switchDrawerTab('cats')"
+    >
+      CATEGORIES
+    </button>
+  </div>
+
+  <ul class="drawer-links-list" id="drawerMenuList">
+    <li><a href="index.html" onclick="closeMobileDrawer()">الرئيسية</a></li>
+    <li>
+      <a href="#products-section" onclick="closeMobileDrawer()"
+        >تشكيلة المنتجات</a
+      >
+    </li>
+    <li>
+      <a href="#about-section" onclick="closeMobileDrawer()">عن مصنع Emery</a>
+    </li>
+    <li>
+      <a href="#contact-section" onclick="closeMobileDrawer()">تواصل معنا</a>
+    </li>
+    <li>
+      <a href="wishlist.html"
+        ><span>المفضلة (WISHLIST)</span>
+        <i class="far fa-heart" style="color: #a8205a"></i
+      ></a>
+    </li>
+    <li>
+      <a href="cart.html"
+        ><span>سلة المشتريات (CART)</span>
+        <i class="fas fa-shopping-bag" style="color: #a8205a"></i
+      ></a>
+    </li>
+    <li>
+      <a href="account.html"
+        ><span>تسجيل الدخول / حسابي</span> <i class="far fa-user"></i
+      ></a>
+    </li>
+  </ul>
+
+  <ul class="drawer-links-list" id="drawerCatsList" style="display: none">
+    <li><a href="category.html?cat=all">جميع الموديلات</a></li>
+    <li><a href="category.html?cat=bra">حمالات الصدر (Bras)</a></li>
+    <li><a href="category.html?cat=panty">الاندرات والملابس الداخلية</a></li>
+    <li><a href="category.html?cat=set">الأطقم الكاملة (Sets)</a></li>
+    <li><a href="category.html?cat=lingerie">اللانجيري الفاخر</a></li>
+  </ul>
+</div>
+
+<!-- السلايدر الرئيسي (4 صور نظيفة + زر تسوقي الآن بالأسفل + أسهم + تتابع كل ثانيتين) -->
+    <!-- السلايدر الرئيسي (4 صور من مجلد images/sliders + زر تسوقي الآن بالأسفل) -->
+    <section class="auto-slider" id="mainHeroSlider">
+        <div class="slide active">
+            <img src="images/sliders/slide1.jpeg" onerror="this.src='images/logo.jpeg'" alt="تشكيلة Emery 1">
+            <a href="#products-section" class="lux-btn slide-bottom-btn">تسوقي الآن</a>
+        </div>
+
+        <div class="slide">
+            <img src="images/sliders/slide2.jpeg" onerror="this.src='images/logo.jpeg'" alt="تشكيلة Emery 2">
+            <a href="category.html?cat=bra" class="lux-btn slide-bottom-btn">تسوقي الآن</a>
+        </div>
+
+        <div class="slide">
+            <img src="images/sliders/slide3.jpeg" onerror="this.src='images/logo.jpeg'" alt="تشكيلة Emery 3">
+            <a href="category.html?cat=set" class="lux-btn slide-bottom-btn">تسوقي الآن</a>
+        </div>
+
+        <div class="slide">
+            <img src="images/sliders/slide4.jpeg" onerror="this.src='images/logo.jpeg'" alt="تشكيلة Emery 4">
+            <a href="category.html?cat=all" class="lux-btn slide-bottom-btn">تسوقي الآن</a>
+        </div>
+
+        <button type="button" class="slider-arrow prev" onclick="moveHeroSlide(-1)" aria-label="السابق">&#10094;</button>
+        <button type="button" class="slider-arrow next" onclick="moveHeroSlide(1)" aria-label="التالي">&#10095;</button>
+
+        <div class="slider-dots">
+            <span class="s-dot active" onclick="jumpHeroSlide(0)"></span>
+            <span class="s-dot" onclick="jumpHeroSlide(1)"></span>
+            <span class="s-dot" onclick="jumpHeroSlide(2)"></span>
+            <span class="s-dot" onclick="jumpHeroSlide(3)"></span>
+        </div>
+    </section>
+
+<!-- قسم الأكثر مبيعاً -->
+<section class="products-showcase">
+  <div class="container">
+    <div class="centered-title-box">
+      <h2 class="lux-underline-title">الأكثر مبيعاً</h2>
+    </div>
+
+                <div class="lux-products-grid" id="bestSellersGrid">
+                <!-- الكارت 1: يبدأ باللون الأبيض -->
+                <div class="lux-card" data-id="BEST_1112" data-cat="bra" data-sizes="80,85,90,95">
+                    <div class="lux-img-box">
+                        <img src="images/bestsellers/bra-1112/1112w1.jpeg" onerror="this.src='images/logo.jpeg'" alt="موديل 1112" id="best-img-1">
+                        <div class="lux-side-tools">
+                            <button type="button" title="أضف للمفضلة"><svg viewBox="0 0 24 24"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg></button>
+                        </div>
+                        <button type="button" class="lux-add-btn">عرض التفاصيل والطلب</button>
+                    </div>
+                    <div class="lux-details">
+                        <div class="lux-swatches">
+                            <span class="swatch" style="background:#ffffff;" data-name="أبيض" data-gallery="images/bestsellers/bra-1112/1112w1.jpeg,images/bestsellers/bra-1112/1112w2.jpeg,images/bestsellers/bra-1112/1112w3.jpeg" onclick="swapImage('best-img-1','images/bestsellers/bra-1112/1112w1.jpeg')"></span>
+                            <span class="swatch" style="background:#000000;" data-name="أسود" data-gallery="images/bestsellers/bra-1112/1112b1.jpeg,images/bestsellers/bra-1112/1112b2.jpeg,images/bestsellers/bra-1112/1112b3.jpeg" onclick="swapImage('best-img-1','images/bestsellers/bra-1112/1112b1.jpeg')"></span>
+                            <span class="swatch" style="background:#e8d5b7;" data-name="بيج" data-gallery="images/bestsellers/bra-1112/1112p1.jpeg,images/bestsellers/bra-1112/1112p2.jpeg,images/bestsellers/bra-1112/1112p3.jpeg" onclick="swapImage('best-img-1','images/bestsellers/bra-1112/1112p1.jpeg')"></span>
+                        </div>
+                        <h3 class="lux-title">موديل 1112 - حمالة صدر قطن</h3>
+                        <p class="lux-desc">تصميم مريح للاستخدام اليومي بخامة قطنية ناعمة</p>
+                        <div class="lux-price">EGP <span>380</span></div>
+                    </div>
+                </div>
+
+                <!-- الكارت 2: يبدأ باللون الأسود -->
+                <div class="lux-card" data-id="BEST_510" data-cat="bra" data-sizes="75,80,85,90">
+                    <div class="lux-img-box">
+                        <img src="images/bestsellers/bra-1106/1106b1.jpeg" onerror="this.src='images/logo.jpeg'" alt="موديل 1106" id="best-img-2">
+                        <div class="lux-side-tools">
+                            <button type="button" title="أضف للمفضلة"><svg viewBox="0 0 24 24"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg></button>
+                        </div>
+                        <button type="button" class="lux-add-btn">عرض التفاصيل والطلب</button>
+                    </div>
+                    <div class="lux-details">
+                        <div class="lux-swatches">
+                            <span class="swatch" style="background:#000000;" data-name="أسود" data-gallery="images/bestsellers/bra-1106/1106b1.jpeg,images/bestsellers/bra-1106/1106b2.jpeg,images/bestsellers/bra-1106/1106b3.jpeg" onclick="swapImage('best-img-2','images/bestsellers/bra-1106/1106b1.jpeg')"></span>
+                            <span class="swatch" style="background:#ffffff;" data-name="أبيض" data-gallery="images/bestsellers/bra-1106/1106w1.jpeg,images/bestsellers/bra-1106/1106w2.jpeg,images/bestsellers/bra-1106/1106w3.jpeg" onclick="swapImage('best-img-2','images/bestsellers/bra-1106/1106w1.jpeg')"></span>
+                            <span class="swatch" style="background:#e8d5b7;" data-name="بيج" data-gallery="images/bestsellers/bra-1106/1106p1.jpeg,images/bestsellers/bra-1106/1106p2.jpeg,images/bestsellers/bra-1106/1106p3.jpeg" onclick="swapImage('best-img-2','images/bestsellers/bra-1106/1106p1.jpeg')"></span>
+                        </div>
+                        <h3 class="lux-title">موديل 1106 - برا دانتيل مبطن</h3>
+                        <p class="lux-desc">دانتيل ناعم مع دعم مثالي وتصميم أنيق</p>
+                        <div class="lux-price">EGP <span>400</span></div>
+                    </div>
+                </div>
+
+                <!-- الكارت 3: يبدأ باللون البيج -->
+                <div class="lux-card" data-id="BEST_1101" data-cat="bra" data-sizes="80,85,90,95">
+                    <div class="lux-img-box">
+                        <img src="images/bestsellers/bra-1101/1101p1.jpeg" onerror="this.src='images/logo.jpeg'" alt="موديل 1101" id="best-img-3">
+                        <div class="lux-side-tools">
+                            <button type="button" title="أضف للمفضلة"><svg viewBox="0 0 24 24"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg></button>
+                        </div>
+                        <button type="button" class="lux-add-btn">عرض التفاصيل والطلب</button>
+                    </div>
+                    <div class="lux-details">
+                        <div class="lux-swatches">
+                            <span class="swatch" style="background:#e8d5b7;" data-name="بيج" data-gallery="images/bestsellers/bra-1101/1101p1.jpeg,images/bestsellers/bra-1101/1101p2.jpeg,images/bestsellers/bra-1101/1101p3.jpeg" onclick="swapImage('best-img-3','images/bestsellers/bra-1101/1101p1.jpeg')"></span>
+                            <span class="swatch" style="background:#ffffff;" data-name="أبيض" data-gallery="images/bestsellers/bra-1101/1101w1.jpeg,images/bestsellers/bra-1101/1101w2.jpeg,images/bestsellers/bra-1101/1101w3.jpeg" onclick="swapImage('best-img-3','images/bestsellers/bra-1101/1101w1.jpeg')"></span>
+                            <span class="swatch" style="background:#000000;" data-name="أسود" data-gallery="images/bestsellers/bra-1101/1101b1.jpeg,images/bestsellers/bra-1101/1101b2.jpeg,images/bestsellers/bra-1101/1101b3.jpeg" onclick="swapImage('best-img-3','images/bestsellers/bra-1101/1101b1.jpeg')"></span>
+                        </div>
+                        <h3 class="lux-title">موديل 1101 - برا سادة ناعم</h3>
+                        <p class="lux-desc">خامة ناعمة لا تظهر تحت الملابس الضيقة</p>
+                        <div class="lux-price">EGP <span>430</span></div>
+                    </div>
+                </div>
+
+                <!-- الكارت 4: يبدأ باللون الأبيض -->
+                <div class="lux-card" data-id="BEST_1102" data-cat="bra" data-sizes="75,80,85,90,95">
+                    <div class="lux-img-box">
+                        <img src="images/bestsellers/bra-1102/1102w1.jpeg" onerror="this.src='images/logo.jpeg'" alt="موديل 1102" id="best-img-4">
+                        <div class="lux-side-tools">
+                            <button type="button" title="أضف للمفضلة"><svg viewBox="0 0 24 24"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg></button>
+                        </div>
+                        <button type="button" class="lux-add-btn">عرض التفاصيل والطلب</button>
+                    </div>
+                    <div class="lux-details">
+                        <div class="lux-swatches">
+                            <span class="swatch" style="background:#ffffff;" data-name="أبيض" data-gallery="images/bestsellers/bra-1102/1102w1.jpeg,images/bestsellers/bra-1102/1102w2.jpeg,images/bestsellers/bra-1102/1102w3.jpeg" onclick="swapImage('best-img-4','images/bestsellers/bra-1102/1102w1.jpeg')"></span>
+                            <span class="swatch" style="background:#000000;" data-name="أسود" data-gallery="images/bestsellers/bra-1102/1102b1.jpeg,images/bestsellers/bra-1102/1102b2.jpeg,images/bestsellers/bra-1102/1102b3.jpeg" onclick="swapImage('best-img-4','images/bestsellers/bra-1102/1102b1.jpeg')"></span>
+                            <span class="swatch" style="background:#e8d5b7;" data-name="بيج" data-gallery="images/bestsellers/bra-1102/1102p1.jpeg,images/bestsellers/bra-1102/1102p2.jpeg,images/bestsellers/bra-1102/1102p3.jpeg" onclick="swapImage('best-img-4','images/bestsellers/bra-1102/1102p1.jpeg')"></span>
+                        </div>
+                        <h3 class="lux-title">موديل 1102 - برا كلاسيك قطن</h3>
+                        <p class="lux-desc">راحة فائقة وتهوية ممتازة طوال اليوم</p>
+                        <div class="lux-price">EGP <span>430</span></div>
+                    </div>
+                </div>
+            </div>
+  </div>
+</section>
+<!-- قسم تشكيلة المنتجات (ينقل لصفحة القسم المحددة بجميع موديلاتها) -->
+<section
+  class="products-showcase"
+  id="products-section"
+  style="background: #fafafa"
+>
+  <div class="container">
+    <div class="centered-title-box">
+      <h2 class="lux-underline-title">تشكيلة منتجات Emery</h2>
+    </div>
+
+    <div class="lux-tabs">
+      <button
+        type="button"
+        class="lux-tab active"
+        onclick="filterProducts('all', this)"
+      >
+        الكل
+      </button>
+      <button
+        type="button"
+        class="lux-tab"
+        onclick="filterProducts('bra', this)"
+      >
+        حمالات الصدر
+      </button>
+      <button
+        type="button"
+        class="lux-tab"
+        onclick="filterProducts('panty', this)"
+      >
+        الاندرات
+      </button>
+      <button
+        type="button"
+        class="lux-tab"
+        onclick="filterProducts('set', this)"
+      >
+        الأطقم
+      </button>
+      <button
+        type="button"
+        class="lux-tab"
+        onclick="filterProducts('lingerie', this)"
+      >
+        اللانجيري
+      </button>
+    </div>
+
+    <div class="lux-products-grid" id="mainProductsGrid">
+      <!-- كارت 1: حمالات الصدر -->
+      <div
+        class="lux-card"
+        data-id="P1"
+        data-cat="bra"
+        onclick="window.location.href = 'category.html?cat=bra'"
+        style="cursor: pointer"
+      >
+        <div class="lux-img-box">
+          <img
+            src="images/products/bras/bra-509/509p1.jpeg"
+            onerror="this.src = 'images/logo.jpeg'"
+            alt="حمالات الصدر"
+            id="cat-p1"
+          />
+          <div class="lux-side-tools" onclick="event.stopPropagation()">
+            <button type="button" title="أضف للمفضلة">
+              <svg viewBox="0 0 24 24">
+                <path
+                  d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"
+                />
+              </svg>
+            </button>
+          </div>
+          <button type="button" class="lux-add-btn">
+             Bras حمالات الصدر
+          </button>
+        </div>
+        <div class="lux-details">
+          <div class="lux-swatches" onclick="event.stopPropagation()">
+            <span
+              class="swatch"
+              style="background: #e8d5b7"
+              onclick="
+                swapImage(
+                  'cat-p1',
+                  'images/products/bras/bra-509/509p1.jpeg',
+                )
+              "
+            ></span>
+            <span
+              class="swatch"
+              style="background: #000000"
+              onclick="
+                swapImage(
+                  'cat-p1',
+                  'images/products/bras/bra-506/506b1.jpeg',
+                )
+              "
+            ></span>
+            <span
+              class="swatch"
+              style="background: #ffffff"
+              onclick="
+                swapImage(
+                  'cat-p1',
+                  'images/products/bras/bra-501/501w1.jpeg',
+                )
+              "
+            ></span>
+          </div>
+          <h3 class="lux-title">قسم حمالات الصدر (Bras)</h3>
+          <p class="lux-desc">تشكيلة متنوعة من الموديلات القطنية والدانتيل</p>
+          <div class="lux-price">تبدأ من EGP <span>240</span></div>
+        </div>
+      </div>
+
+      <!-- كارت 2: الاندرات -->
+      <div
+        class="lux-card"
+        data-id="P2"
+        data-cat="panty"
+        onclick="window.location.href = 'category.html?cat=panty'"
+        style="cursor: pointer"
+      >
+        <div class="lux-img-box">
+          <img
+            src="images/panty1-beige1.jpeg"
+            onerror="this.src = 'images/logo.jpeg'"
+            alt="الاندرات"
+            id="cat-p2"
+          />
+          <div class="lux-side-tools" onclick="event.stopPropagation()">
+            <button type="button" title="أضف للمفضلة">
+              <svg viewBox="0 0 24 24">
+                <path
+                  d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"
+                />
+              </svg>
+            </button>
+          </div>
+          <button type="button" class="lux-add-btn">Panties الاندرات</button>
+        </div>
+        <div class="lux-details">
+          <div class="lux-swatches" onclick="event.stopPropagation()">
+            <span
+              class="swatch"
+              style="background: #e8d5b7"
+              onclick="swapImage('cat-p2', 'images/panty1-beige1.jpeg')"
+            ></span>
+            <span
+              class="swatch"
+              style="background: #000000"
+              onclick="swapImage('cat-p2', 'images/panty1-black1.jpeg')"
+            ></span>
+          </div>
+          <h3 class="lux-title">قسم الاندرات والملابس الداخلية</h3>
+          <p class="lux-desc">قطن مصري 100% ناعم ومريح</p>
+          <div class="lux-price">تبدأ من EGP <span>110</span></div>
+        </div>
+      </div>
+
+      <!-- كارت 3: الأطقم الكاملة -->
+      <div
+        class="lux-card"
+        data-id="P3"
+        data-cat="set"
+        onclick="window.location.href = 'category.html?cat=set'"
+        style="cursor: pointer"
+      >
+        <div class="lux-img-box">
+          <img
+            src="images/set1-pink1.jpeg"
+            onerror="this.src = 'images/logo.jpeg'"
+            alt="الأطقم"
+            id="cat-p3"
+          />
+          <div class="lux-side-tools" onclick="event.stopPropagation()">
+            <button type="button" title="أضف للمفضلة">
+              <svg viewBox="0 0 24 24">
+                <path
+                  d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"
+                />
+              </svg>
+            </button>
+          </div>
+          <button type="button" class="lux-add-btn">Sets الأطقم</button>
+        </div>
+        <div class="lux-details">
+          <div class="lux-swatches" onclick="event.stopPropagation()">
+            <span
+              class="swatch"
+              style="background: #d87093"
+              onclick="swapImage('cat-p3', 'images/set1-pink1.jpeg')"
+            ></span>
+            <span
+              class="swatch"
+              style="background: #000000"
+              onclick="swapImage('cat-p3', 'images/set1-black1.jpeg')"
+            ></span>
+          </div>
+          <h3 class="lux-title">قسم الأطقم الكاملة</h3>
+          <p class="lux-desc">قطعتين متناسقتين بتفاصيل دانتيل راقية</p>
+          <div class="lux-price">تبدأ من EGP <span>350</span></div>
+        </div>
+      </div>
+
+      <!-- كارت 4: اللانجيري -->
+      <div
+        class="lux-card"
+        data-id="P4"
+        data-cat="lingerie"
+        onclick="window.location.href = 'category.html?cat=lingerie'"
+        style="cursor: pointer"
+      >
+        <div class="lux-img-box">
+          <img
+            src="images/lingerie1-red1.jpeg"
+            onerror="this.src = 'images/logo.jpeg'"
+            alt="اللانجيري"
+            id="cat-p4"
+          />
+          <div class="lux-side-tools" onclick="event.stopPropagation()">
+            <button type="button" title="أضف للمفضلة">
+              <svg viewBox="0 0 24 24">
+                <path
+                  d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"
+                />
+              </svg>
+            </button>
+          </div>
+          <button type="button" class="lux-add-btn">Lingerie اللانجيري</button>
+        </div>
+        <div class="lux-details">
+          <div class="lux-swatches" onclick="event.stopPropagation()">
+            <span
+              class="swatch"
+              style="background: #b71c1c"
+              onclick="swapImage('cat-p4', 'images/lingerie1-red1.jpeg')"
+            ></span>
+            <span
+              class="swatch"
+              style="background: #000000"
+              onclick="swapImage('cat-p4', 'images/lingerie1-black1.jpeg')"
+            ></span>
+          </div>
+          <h3 class="lux-title">قسم اللانجيري الفاخر</h3>
+          <p class="lux-desc">تصميمات أنثوية بخامات حريرية ناعمة</p>
+          <div class="lux-price">تبدأ من EGP <span>410</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+    <!-- شريط المميزات البينك الفاتح بأيقونات سوداء -->
+    <div class="container">
+        <section class="lux-features-banner">
+            <div class="lux-features-grid">
+                <div class="lux-feat-item">
+                    <i class="far fa-credit-card"></i>
+                    <h4>خيارات دفع مرنة</h4>
+                    <p>ادفعي بالطريقة الأنسب لكِ</p>
+                </div>
+                <div class="lux-feat-item">
+                    <i class="fas fa-star"></i>
+                    <h4>جودة عالية</h4>
+                    <p>خامات قطنية مختارة بعناية</p>
+                </div>
+                <div class="lux-feat-item">
+                    <i class="fas fa-truck"></i>
+                    <h4>شحن سريع</h4>
+                    <p>توصيل سريع لجميع المحافظات</p>
+                </div>
+            </div>
+        </section>
+    </div>
+
+    <!-- قسم الخريطة بعرض الشاشة الكامل -->
+        <!-- قسم الخريطة بعرض الشاشة الكامل -->
+    <section class="full-width-map-section">
+        <h2 class="visit-title">زوري متجرنا</h2>
+        <div class="full-bleed-map">
+            <iframe 
+                src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3450.6031371337403!2d31.74725157463596!3d30.134167714315584!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x14583f3ea52af7f5%3A0x52d49f896cc46d14!2zRW1lcnkgQnJhINin2YrZhdmK2LHZig!5e0!3m2!1sen!2seg!4v1795341789802!5m2!1sen!2seg" 
+                width="100%" 
+                height="455" 
+                style="border:0; display:block;" 
+                allowfullscreen="" 
+                loading="lazy" 
+                referrerpolicy="strict-origin-when-cross-origin">
+            </iframe>
+        </div>
+    </section>
+
+
+    <!-- قسم تابعونا Follow Us وعبارة الهوية -->
+    <section class="follow-brand-section" id="about-section">
+        <h3>تابعونا</h3>
+        <div class="en-sub">Follow Us</div>
+
+        <div class="social-circles-row">
+            <a href="https://facebook.com" target="_blank" class="social-circle-btn" aria-label="Facebook">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M14 13.5h2.5l1-4H14v-2c0-1.03 0-2 2-2h1.5V2.14c-.326-.043-1.557-.14-2.857-.14C11.928 2 10 3.657 10 6.7v2.8H7v4h3V22h4v-8.5z"/></svg>
+            </a>
+            <a href="https://instagram.com" target="_blank" class="social-circle-btn" aria-label="Instagram">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="2" width="20" height="20" rx="5" ry="5"></rect><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"></path><line x1="17.5" y1="6.5" x2="17.51" y2="6.5"></line></svg>
+               <!-- زر الواتساب الدائري مربوط مباشرة برقم مصنع Emery -->
+    <a href="https://wa.me" 
+       target="_blank" 
+       rel="noopener noreferrer" 
+       class="whatsapp-float" 
+       aria-label="تواصل واتساب">
+        <svg viewBox="0 0 32 32" width="32" height="32" fill="#ffffff">
+            <path d="M16.004 3.2c-7.06 0-12.8 5.74-12.8 12.8 0 2.256.59 4.46 1.71 6.404L3.09 29.05l6.816-1.788a12.74 12.74 0 0 0 6.098 1.552h.006c7.058 0 12.796-5.74 12.796-12.8 0-3.42-1.332-6.634-3.75-9.052A12.716 12.716 0 0 0 16.004 3.2zm0 23.456h-.004a10.62 10.62 0 0 1-5.414-1.482l-.388-.23-4.044 1.06 1.08-3.942-.254-.404a10.606 10.606 0 0 1-1.628-5.658c0-5.868 4.776-10.644 10.65-10.644 2.844 0 5.516 1.108 7.526 3.12a10.576 10.576 0 0 1 3.116 7.528c0 5.868-4.776 10.652-10.642 10.652zm5.842-7.972c-.32-.16-1.894-.934-2.188-1.04-.294-.108-.508-.16-.72.16-.214.32-.826 1.04-1.014 1.254-.186.214-.374.24-.694.08-.32-.16-1.352-.498-2.574-1.588-.952-.848-1.594-1.896-1.78-2.216-.188-.32-.02-.494.14-.652.144-.144.32-.374.48-.56.16-.188.214-.32.32-.534.106-.214.054-.4-.026-.56-.08-.16-.72-1.734-.988-2.374-.26-.624-.524-.54-.72-.55l-.614-.01c-.214 0-.56.08-.854.4-.294.32-1.12 1.094-1.12 2.668s1.148 3.094 1.308 3.308c.16.214 2.258 3.448 5.47 4.834.764.33 1.36.528 1.826.676.768.244 1.466.21 2.018.128.616-.092 1.894-.774 2.16-1.522.268-.748.268-1.388.188-1.522-.08-.134-.294-.214-.614-.374z"/>
+        </svg>
+    </a>
+
+            <a href="https://tiktok.com" target="_blank" class="social-circle-btn" aria-label="TikTok">
+                <svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor"><path d="M19.59 6.69a4.83 4.83 0 0 1-3.77-4.25V2h-3.45v13.67a2.89 2.89 0 0 1-5.2 1.74 2.89 2.89 0 0 1 2.31-4.64 2.93 2.93 0 0 1 .88.13V9.4a6.84 6.84 0 0 0-1-.05A6.33 6.33 0 0 0 5 20.1a6.34 6.34 0 0 0 10.86-4.43v-7a8.16 8.16 0 0 0 4.77 1.52v-3.4a4.85 4.85 0 0 1-1-.1z"/></svg>
+            </a>
+        </div>
+
+        <div class="brand-tagline-big">إيميري.. جودة التصنيع المصري بأناقة عالمية</div>
+    </section>
+
+    <!-- الفوتر البينك الفاتح بثلاثة أعمدة واللوجو -->
+    <footer class="soft-pink-footer" id="contact-section">
+        <div class="container">
+            <div class="soft-footer-grid">
+                <div class="soft-footer-col">
+                    <h4>عناوين إيميري</h4>
+                    <p><i class="fas fa-map-marker-alt" style="color:#a8205a; margin-left:6px;"></i> <strong>المصنع الرئيسي:</strong> مدينة بدر، المنطقة الصناعية، القاهرة، مصر.</p>
+                    <p><i class="fas fa-phone-alt" style="color:#a8205a; margin-left:6px;"></i> <strong>تليفون / واتساب:</strong> 0201225132219</p>
+                </div>
+
+                <div class="soft-footer-col" style="text-align:center;">
+                    <h4>تواصلي معنا عبر البريد الإلكتروني</h4>
+                    <p style="font-size:16px; font-weight:600; direction:ltr;">
+                        <i class="far fa-envelope" style="margin-right:6px;"></i> info@emeryegypt.com
+                    </p>
+                </div>
+
+                <div class="soft-footer-col">
+                    <h4>خدمة العملاء</h4>
+                    <ul>
+                        <li><a href="cart.html">الشحن والتوصيل</a></li>
+                        <li><a href="cart.html">طرق الدفع</a></li>
+                        <li><a href="account.html">متابعة الطلبات</a></li>
+                        <li><a href="wishlist.html">قائمة المفضلة</a></li>
+                    </ul>
+                </div>
+            </div>
+
+            <div class="footer-logo-corner">
+                <a href="index.html">
+                    <img src="images/logo.jpeg" alt="EMERY">
+                </a>
+            </div>
+        </div>
+    </footer>
+
+    <!-- زر الواتساب الدائري الأخضر -->
+    <a href="https://wa.me" target="_blank" rel="noopener noreferrer" class="whatsapp-float" aria-label="تواصل واتساب">
+        <svg viewBox="0 0 32 32" width="32" height="32" fill="#ffffff">
+            <path d="M16.004 3.2c-7.06 0-12.8 5.74-12.8 12.8 0 2.256.59 4.46 1.71 6.404L3.09 29.05l6.816-1.788a12.74 12.74 0 0 0 6.098 1.552h.006c7.058 0 12.796-5.74 12.796-12.8 0-3.42-1.332-6.634-3.75-9.052A12.716 12.716 0 0 0 16.004 3.2zm0 23.456h-.004a10.62 10.62 0 0 1-5.414-1.482l-.388-.23-4.044 1.06 1.08-3.942-.254-.404a10.606 10.606 0 0 1-1.628-5.658c0-5.868 4.776-10.644 10.65-10.644 2.844 0 5.516 1.108 7.526 3.12a10.576 10.576 0 0 1 3.116 7.528c0 5.868-4.776 10.652-10.642 10.652zm5.842-7.972c-.32-.16-1.894-.934-2.188-1.04-.294-.108-.508-.16-.72.16-.214.32-.826 1.04-1.014 1.254-.186.214-.374.24-.694.08-.32-.16-1.352-.498-2.574-1.588-.952-.848-1.594-1.896-1.78-2.216-.188-.32-.02-.494.14-.652.144-.144.32-.374.48-.56.16-.188.214-.32.32-.534.106-.214.054-.4-.026-.56-.08-.16-.72-1.734-.988-2.374-.26-.624-.524-.54-.72-.55l-.614-.01c-.214 0-.56.08-.854.4-.294.32-1.12 1.094-1.12 2.668s1.148 3.094 1.308 3.308c.16.214 2.258 3.448 5.47 4.834.764.33 1.36.528 1.826.676.768.244 1.466.21 2.018.128.616-.092 1.894-.774 2.16-1.522.268-.748.268-1.388.188-1.522-.08-.134-.294-.214-.614-.374z"/>
+        </svg>
+    </a>
+
+    <script src="firebase-sync.js?v=35"></script>
+<script src="script.js">
+          function renderHomeDynamicCatalog() {
+            if (typeof getEmeryDynamicCatalog !== 'function') return;
+            const cat = getEmeryDynamicCatalog();
+
+            // 1. تحديث شبكة المنتجات الرئيسية
+            const mainGrid = document.getElementById('mainProductsGrid');
+            if (mainGrid) {
+                const allProds = [...(cat.bra || []), ...(cat.panty || []), ...(cat.set || []), ...(cat.lingerie || [])];
+                if (allProds.length > 0) {
+                    mainGrid.innerHTML = allProds.map((m, idx) => {
+                        const swatches = (m.colors || []).map(c => {
+                            const first = (Array.isArray(c.imgs) && c.imgs.length > 0) ? c.imgs.at(0) : (c.imgs || m.img);
+                            const gal = Array.isArray(c.imgs) ? c.imgs.join(',') : (c.imgs || m.img);
+                            return `<span class="swatch" style="background:${c.code};" data-name="${c.name}" data-gallery="${gal}" onclick="event.stopPropagation(); swapImage('home-dyn-${idx}','${first}')"></span>`;
+                        }).join('');
+                        return `
+                            <div class="lux-card" data-id="${m.id}" data-cat="${m.cat}" data-sizes="${m.sizes}">
+                                <div class="lux-img-box">
+                                    <img src="${m.img}" onerror="this.src='images/logo.jpeg'" alt="${m.title}" id="home-dyn-${idx}">
+                                    <div class="lux-side-tools">
+                                        <button type="button" title="أضف للمفضلة"><svg viewBox="0 0 24 24"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg></button>
+                                    </div>
+                                    <button type="button" class="lux-add-btn">عرض التفاصيل والطلب</button>
+                                </div>
+                                <div class="lux-details">
+                                    <div class="lux-swatches">${swatches}</div>
+                                    <h3 class="lux-title">${m.title}</h3>
+                                    <p class="lux-desc">${m.desc || ''}</p>
+                                    <div class="lux-price">EGP <span>${m.price}</span></div>
+                                </div>
+                            </div>
+                        `;
+                    }).join('');
+                }
+            }
+
+            // 2. تحديث قسم الأكثر مبيعاً
+            if (typeof applyEmeryAdminSettings === 'function') applyEmeryAdminSettings();
+            if (typeof syncCartUI === 'function') syncCartUI();
+        }
+
+        window.addEventListener('load', () => {
+            renderHomeDynamicCatalog();
+            setTimeout(renderHomeDynamicCatalog, 600);
+        });
+</script>
+<script src="emery-auth-engine.js?v=300"></script>
+</body>
+</html>

@@ -1,0 +1,971 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>تفاصيل الموديل | مصنع Emery</title>
+    <link rel="stylesheet" href="style.css" />
+    <link rel="stylesheet" href="https://cloudflare.com" />
+    <link rel="icon" type="image/jpeg" href="images/logo.jpeg">
+<link rel="apple-touch-icon" href="images/logo.jpeg">
+    <style>
+      .product-detail-section {
+        padding: 40px 0 70px;
+      }
+      .product-detail-grid {
+        display: grid;
+        grid-template-columns: 1.1fr 1fr;
+        gap: 40px;
+        align-items: start;
+      }
+      .gallery-wrapper {
+        display: flex;
+        gap: 14px;
+      }
+      .thumbs-column {
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+        width: 78px;
+        flex-shrink: 0;
+      }
+      .thumb-item {
+        width: 78px;
+        height: 95px;
+        border: 2px solid #eeeeee;
+        border-radius: 6px;
+        overflow: hidden;
+        cursor: pointer;
+        transition: 0.2s;
+      }
+      .thumb-item.active,
+      .thumb-item:hover {
+        border-color: #a8205a;
+      }
+      .thumb-item img {
+        width: 100%;
+        height: 100%;
+        object-fit: fill;
+        display: block;
+      }
+      .main-zoom-box {
+        flex: 1;
+        border: 1px solid #eeeeee;
+        border-radius: 8px;
+        overflow: hidden;
+        cursor: zoom-in;
+        background: #fafafa;
+        position: relative;
+        aspect-ratio: 3 / 4;
+        max-height: 560px;
+      }
+      .main-zoom-box img {
+        width: 100%;
+        height: 100%;
+        object-fit: fill;
+        display: block;
+      }
+      .product-summary h1 {
+        font-size: 26px;
+        font-weight: 800;
+        color: #242424;
+        margin-bottom: 10px;
+      }
+      .detail-price {
+        font-size: 22px;
+        font-weight: 800;
+        color: #a8205a;
+        margin-bottom: 15px;
+      }
+      .detail-desc {
+        font-size: 15px;
+        color: #555555;
+        line-height: 1.7;
+        margin-bottom: 22px;
+        border-bottom: 1px solid #eeeeee;
+        padding-bottom: 18px;
+      }
+      .select-row {
+        margin-bottom: 20px;
+      }
+      .select-row label {
+        display: block;
+        font-size: 14px;
+        font-weight: 700;
+        margin-bottom: 10px;
+        color: #242424;
+      }
+      .color-btns-group {
+        display: flex;
+        gap: 10px;
+        flex-wrap: wrap;
+      }
+      .color-choice-btn {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        padding: 8px 16px;
+        border: 1px solid #dddddd;
+        border-radius: 6px;
+        background: #ffffff;
+        cursor: pointer;
+        font-size: 13px;
+        font-weight: 700;
+        transition: 0.2s;
+      }
+      .color-choice-btn.active {
+        border-color: #a8205a;
+        background: #fdf2f5;
+        color: #a8205a;
+      }
+      .color-dot {
+        width: 16px;
+        height: 16px;
+        border-radius: 50%;
+        border: 1px solid #cccccc;
+        display: inline-block;
+      }
+      .size-boxes-group {
+        display: flex;
+        gap: 10px;
+        flex-wrap: wrap;
+      }
+      .size-box-btn {
+        min-width: 48px;
+        height: 42px;
+        padding: 0 14px;
+        border: 1px solid #dddddd;
+        border-radius: 6px;
+        background: #ffffff;
+        cursor: pointer;
+        font-weight: 700;
+        font-size: 14px;
+        color: #333333;
+        transition: 0.2s;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+      }
+      .size-box-btn:hover {
+        border-color: #a8205a;
+        color: #a8205a;
+      }
+      .size-box-btn.active {
+        border-color: #a8205a;
+        background: #a8205a;
+        color: #ffffff;
+      }
+      .size-box-btn.out-of-stock,
+      .color-choice-btn.out-of-stock {
+        opacity: 0.45 !important;
+        background-color: #f4f4f4 !important;
+        color: #999999 !important;
+        border-color: #e0e0e0 !important;
+        text-decoration: line-through !important;
+        cursor: not-allowed !important;
+      }
+      .out-of-stock-tag {
+        font-size: 11px;
+        color: #c62828;
+        font-weight: 700;
+        margin-right: 4px;
+      }
+      .subtotal-box {
+        background: #f9f9f9;
+        border: 1px solid #eeeeee;
+        border-radius: 8px;
+        padding: 15px;
+        margin-bottom: 20px;
+      }
+      .subtotal-line,
+      .subtotal-total {
+        display: flex;
+        justify-content: space-between;
+        font-size: 14px;
+        margin-bottom: 6px;
+      }
+      .subtotal-total {
+        font-size: 17px;
+        font-weight: 800;
+        color: #a8205a;
+        border-top: 1px dashed #dddddd;
+        padding-top: 8px;
+        margin-bottom: 0;
+      }
+      .cart-action-row {
+        display: flex;
+        gap: 12px;
+        align-items: center;
+      }
+      .qty-box {
+        display: inline-flex;
+        border: 1px solid #dddddd;
+        border-radius: 6px;
+        overflow: hidden;
+        height: 46px;
+      }
+      .qty-box button {
+        width: 38px;
+        border: none;
+        background: #f5f5f5;
+        font-size: 18px;
+        font-weight: 700;
+        cursor: pointer;
+      }
+      .qty-box input {
+        width: 46px;
+        text-align: center;
+        border: none;
+        font-size: 15px;
+        font-weight: 700;
+        outline: none;
+      }
+      .btn-pink-cart {
+        flex: 1;
+        height: 46px;
+        background: #a8205a;
+        color: #ffffff;
+        border: none;
+        border-radius: 6px;
+        font-size: 15px;
+        font-weight: 700;
+        cursor: pointer;
+        transition: 0.25s;
+      }
+      .btn-pink-cart:hover {
+        background: #851646;
+      }
+      @media (max-width: 768px) {
+        .product-detail-grid {
+          grid-template-columns: 1fr;
+          gap: 22px;
+        }
+        .gallery-wrapper {
+          flex-direction: column-reverse;
+        }
+        .thumbs-column {
+          flex-direction: row;
+          width: 100%;
+          justify-content: center;
+        }
+        .thumb-item {
+          width: 62px;
+          height: 74px;
+        }
+        .main-zoom-box {
+          max-height: 400px;
+        }
+        .cart-action-row {
+          flex-direction: column;
+        }
+        .qty-box,
+        .btn-pink-cart {
+          width: 100%;
+          justify-content: center;
+        }
+      }
+    </style>
+  </head>
+  <body></body>
+</html>
+<!-- الهيدر الموحد -->
+<header class="site-header">
+  <div class="container header-wrapper">
+    <button
+      type="button"
+      class="mobile-menu-toggle"
+      onclick="openMobileDrawer()"
+      aria-label="Menu"
+    >
+      <span>MENU</span>
+      <svg
+        width="20"
+        height="20"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2.2"
+        stroke-linecap="round"
+      >
+        <line x1="3" y1="6" x2="21" y2="6"></line>
+        <line x1="3" y1="12" x2="21" y2="12"></line>
+        <line x1="3" y1="18" x2="21" y2="18"></line>
+      </svg>
+    </button>
+
+    <div class="logo">
+      <a href="index.html">
+        <img
+          src="images/logo.jpeg"
+          alt="EMERY"
+          onerror="
+            this.style.display = 'none';
+            this.parentElement.innerHTML =
+              '<strong style=\'font-size:24px;color:#a8205a;\'>EMERY</strong>';
+          "
+        />
+      </a>
+    </div>
+
+    <nav class="main-navigation">
+      <ul class="nav-list">
+        <li><a href="index.html">الرئيسية</a></li>
+        <li class="has-dropdown">
+          <a href="category.html?cat=all"
+            >النساء <i class="fas fa-chevron-down" style="font-size: 11px"></i
+          ></a>
+          <ul class="dropdown-menu">
+            <li><a href="category.html?cat=all">جميع المنتجات</a></li>
+            <li><a href="category.html?cat=bra">حمالات الصدر (Bras)</a></li>
+            <li>
+              <a href="category.html?cat=panty">الاندرات والملابس الداخلية</a>
+            </li>
+            <li><a href="category.html?cat=set">الأطقم الكاملة</a></li>
+            <li><a href="category.html?cat=lingerie">اللانجيري الفاخر</a></li>
+          </ul>
+        </li>
+        <li><a href="index.html#about-section">من نحن</a></li>
+        <li><a href="index.html#contact-section">تواصل معنا</a></li>
+      </ul>
+    </nav>
+
+    <div class="header-tools">
+      <a href="account.html" class="tool-item login-text" title="حسابي">
+        <svg
+          class="mobile-user-icon"
+          width="20"
+          height="20"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.8"
+        >
+          <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" />
+          <circle cx="12" cy="7" r="4" />
+        </svg>
+        <span id="userHeaderLabel">تسجيل الدخول / إنشاء حساب</span>
+      </a>
+      <a href="cart.html" class="tool-item cart-group" title="سلة المشتريات">
+        <span class="cart-amount" id="headerCartTotal">EGP 0.00</span>
+        <div class="cart-icon-wrap">
+          <svg
+            width="21"
+            height="21"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.8"
+          >
+            <circle cx="9" cy="21" r="1" />
+            <circle cx="20" cy="21" r="1" />
+            <path
+              d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"
+            />
+          </svg>
+          <span class="tool-badge" id="cartCount">0</span>
+        </div>
+      </a>
+      <a href="wishlist.html" class="tool-item" title="المفضلة">
+        <svg
+          width="20"
+          height="20"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.8"
+        >
+          <path
+            d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"
+          />
+        </svg>
+        <span class="tool-badge" id="wishlistCount">0</span>
+      </a>
+    </div>
+  </div>
+</header>
+<!-- القائمة الجانبية للموبايل -->
+<div
+  id="mobileDrawerOverlay"
+  class="mobile-drawer-overlay"
+  onclick="closeMobileDrawer()"
+></div>
+<div id="mobileDrawerBox" class="mobile-drawer-box">
+  <div class="drawer-search-bar">
+    <i class="fas fa-search" style="color: #888"></i>
+    <input
+      type="text"
+      placeholder="ابحثي عن موديل..."
+      onkeyup="
+        if (event.key === 'Enter') {
+          closeMobileDrawer();
+          location.href = 'category.html?cat=all';
+        }
+      "
+    />
+    <span
+      onclick="closeMobileDrawer()"
+      style="font-size: 26px; cursor: pointer; color: #555; line-height: 1"
+      >&times;</span
+    >
+  </div>
+  <div class="drawer-tabs-row">
+    <button
+      type="button"
+      class="drawer-tab-btn active"
+      id="tabMenuBtn"
+      onclick="switchDrawerTab('menu')"
+    >
+      MENU
+    </button>
+    <button
+      type="button"
+      class="drawer-tab-btn"
+      id="tabCatBtn"
+      onclick="switchDrawerTab('cats')"
+    >
+      CATEGORIES
+    </button>
+  </div>
+  <ul class="drawer-links-list" id="drawerMenuList">
+    <li><a href="index.html">الرئيسية</a></li>
+    <li><a href="category.html?cat=all">جميع المنتجات</a></li>
+    <li>
+      <a href="wishlist.html"
+        ><span>المفضلة (WISHLIST)</span>
+        <i class="far fa-heart" style="color: #a8205a"></i
+      ></a>
+    </li>
+    <li>
+      <a href="cart.html"
+        ><span>سلة المشتريات (CART)</span>
+        <i class="fas fa-shopping-bag" style="color: #a8205a"></i
+      ></a>
+    </li>
+    <li>
+      <a href="account.html"
+        ><span>تسجيل الدخول / حسابي</span> <i class="far fa-user"></i
+      ></a>
+    </li>
+  </ul>
+  <ul class="drawer-links-list" id="drawerCatsList" style="display: none">
+    <li><a href="category.html?cat=all">جميع الموديلات</a></li>
+    <li><a href="category.html?cat=bra">حمالات الصدر (Bras)</a></li>
+    <li><a href="category.html?cat=panty">الاندرات والملابس الداخلية</a></li>
+    <li><a href="category.html?cat=set">الأطقم الكاملة (Sets)</a></li>
+    <li><a href="category.html?cat=lingerie">اللانجيري الفاخر</a></li>
+  </ul>
+</div>
+
+<!-- حاوية تفاصيل الموديل -->
+<section class="product-detail-section">
+  <div class="container">
+    <a
+      href="javascript:history.back()"
+      style="
+        display: inline-block;
+        margin-bottom: 20px;
+        color: #a8205a;
+        font-weight: 700;
+        font-size: 14px;
+      "
+    >
+      <i class="fas fa-arrow-right"></i> العودة للقائمة السابقة
+    </a>
+    <div class="product-detail-grid" id="productDetailContainer"></div>
+  </div>
+</section>
+<!-- نافذة تكبير الصورة ببكرة الماوس مع مصغرات صور نفس اللون -->
+<div
+  id="imgLightboxModal"
+  onclick="closeImgLightbox()"
+  style="
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.92);
+    z-index: 999999;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    box-sizing: border-box;
+  "
+>
+  <span
+    onclick="closeImgLightbox()"
+    style="
+      position: absolute;
+      top: 18px;
+      right: 28px;
+      color: #ffffff;
+      font-size: 40px;
+      font-weight: bold;
+      cursor: pointer;
+      z-index: 1000000;
+      line-height: 1;
+    "
+    >&times;</span
+  >
+  <div
+    onclick="event.stopPropagation()"
+    style="
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 100%;
+      max-width: 900px;
+      flex: 1;
+      min-height: 0;
+    "
+  >
+    <button
+      type="button"
+      onclick="stepLightboxImg(-1)"
+      style="
+        position: absolute;
+        left: 10px;
+        background: rgba(255, 255, 255, 0.2);
+        color: #fff;
+        border: none;
+        width: 44px;
+        height: 44px;
+        border-radius: 50%;
+        font-size: 20px;
+        cursor: pointer;
+        z-index: 10;
+      "
+    >
+      &#10094;
+    </button>
+    <img
+      id="lightboxFullImg"
+      src=""
+      alt="صورة مكبرة"
+      style="
+        max-width: 85%;
+        max-height: 72vh;
+        border-radius: 8px;
+        object-fit: contain;
+        transition: transform 0.1s ease-out;
+      "
+    />
+    <button
+      type="button"
+      onclick="stepLightboxImg(1)"
+      style="
+        position: absolute;
+        right: 10px;
+        background: rgba(255, 255, 255, 0.2);
+        color: #fff;
+        border: none;
+        width: 44px;
+        height: 44px;
+        border-radius: 50%;
+        font-size: 20px;
+        cursor: pointer;
+        z-index: 10;
+      "
+    >
+      &#10095;
+    </button>
+  </div>
+  <div
+    id="lightboxThumbsRow"
+    onclick="event.stopPropagation()"
+    style="
+      display: flex;
+      gap: 12px;
+      justify-content: center;
+      align-items: center;
+      margin-top: 15px;
+      padding: 8px;
+      max-width: 90%;
+      overflow-x: auto;
+    "
+  ></div>
+</div>
+
+<!-- الفوتر البينك الفاتح -->
+<footer class="soft-pink-footer">
+  <div class="container">
+    <div class="soft-footer-grid">
+      <div class="soft-footer-col">
+        <h4>عناوين إيميري</h4>
+        <p>
+          <i
+            class="fas fa-map-marker-alt"
+            style="color: #a8205a; margin-left: 6px"
+          ></i>
+          <strong>المصنع الرئيسي:</strong> مدينة بدر، المنطقة الصناعية، القاهرة،
+          مصر.
+        </p>
+        <p>
+          <i
+            class="fas fa-phone-alt"
+            style="color: #a8205a; margin-left: 6px"
+          ></i>
+          <strong>تليفون / واتساب:</strong> 01225132219
+        </p>
+      </div>
+      <div class="soft-footer-col" style="text-align: center">
+        <h4>تواصلي معنا عبر البريد الإلكتروني</h4>
+        <p style="font-size: 16px; font-weight: 600; direction: ltr">
+          <i class="far fa-envelope" style="margin-right: 6px"></i>
+          info@emeryegypt.com
+        </p>
+      </div>
+      <div class="soft-footer-col">
+        <h4>خدمة العملاء</h4>
+        <ul>
+          <li><a href="cart.html">الشحن والتوصيل</a></li>
+          <li><a href="cart.html">طرق الدفع</a></li>
+          <li><a href="account.html">متابعة الطلبات</a></li>
+          <li><a href="wishlist.html">قائمة المفضلة</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="footer-logo-corner">
+      <a href="index.html"><img src="images/logo.jpeg" alt="EMERY" /></a>
+    </div>
+  </div>
+</footer>
+
+<!-- زر الواتساب الدائري الأخضر -->
+<a
+  href="https://wa.me"
+  target="_blank"
+  rel="noopener noreferrer"
+  class="whatsapp-float"
+  aria-label="تواصل واتساب"
+>
+  <svg viewBox="0 0 32 32" width="32" height="32" fill="#ffffff">
+    <path
+      d="M16.004 3.2c-7.06 0-12.8 5.74-12.8 12.8 0 2.256.59 4.46 1.71 6.404L3.09 29.05l6.816-1.788a12.74 12.74 0 0 0 6.098 1.552h.006c7.058 0 12.796-5.74 12.796-12.8 0-3.42-1.332-6.634-3.75-9.052A12.716 12.716 0 0 0 16.004 3.2zm0 23.456h-.004a10.62 10.62 0 0 1-5.414-1.482l-.388-.23-4.044 1.06 1.08-3.942-.254-.404a10.606 10.606 0 0 1-1.628-5.658c0-5.868 4.776-10.644 10.65-10.644 2.844 0 5.516 1.108 7.526 3.12a10.576 10.576 0 0 1 3.116 7.528c0 5.868-4.776 10.652-10.642 10.652zm5.842-7.972c-.32-.16-1.894-.934-2.188-1.04-.294-.108-.508-.16-.72.16-.214.32-.826 1.04-1.014 1.254-.186.214-.374.24-.694.08-.32-.16-1.352-.498-2.574-1.588-.952-.848-1.594-1.896-1.78-2.216-.188-.32-.02-.494.14-.652.144-.144.32-.374.48-.56.16-.188.214-.32.32-.534.106-.214.054-.4-.026-.56-.08-.16-.72-1.734-.988-2.374-.26-.624-.524-.54-.72-.55l-.614-.01c-.214 0-.56.08-.854.4-.294.32-1.12 1.094-1.12 2.668s1.148 3.094 1.308 3.308c.16.214 2.258 3.448 5.47 4.834.764.33 1.36.528 1.826.676.768.244 1.466.21 2.018.128.616-.092 1.894-.774 2.16-1.522.268-.748.268-1.388.188-1.522-.08-.134-.294-.214-.614-.374z"
+    />
+  </svg>
+</a>
+    <script src="firebase-sync.js?v=60"></script>
+<script src="script.js"></script>
+    <script>
+        let currentProd = null;
+        let activeColorIdx = 0;
+        let outCombosList = [];
+
+        function triggerToastMsg(msg) {
+            let t = document.getElementById('emeryProdToast');
+            if (!t) {
+                t = document.createElement('div');
+                t.id = 'emeryProdToast';
+                t.style.cssText = 'position:fixed;top:24px;left:50%;transform:translateX(-50%);background:#242424;color:#fff;padding:13px 26px;border-radius:50px;font-size:14px;font-weight:700;border-bottom:3px solid #a8205a;z-index:9999999;box-shadow:0 10px 25px rgba(0,0,0,0.25);transition:opacity 0.3s ease;white-space:nowrap;max-width:92vw;pointer-events:none;';
+                document.body.appendChild(t);
+            }
+            t.innerHTML = `<span style="color:#25D366;margin-left:8px;">✔</span>${msg}`;
+            t.style.opacity = '1';
+            clearTimeout(window.prodToastTimer);
+            window.prodToastTimer = setTimeout(() => { t.style.opacity = '0'; }, 2000);
+        }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            const box = document.getElementById('productDetailContainer');
+            if (!box) return;
+
+            try {
+                currentProd = JSON.parse(localStorage.getItem('emery_selected_product'));
+            } catch (e) {}
+
+            if (!currentProd || !currentProd.title) {
+                box.innerHTML = `<div style="grid-column:1/-1; text-align:center; padding:50px;">
+                    <h3>لم يتم اختيار موديل</h3><br>
+                    <a href="index.html" class="lux-btn">العودة للمتجر</a>
+                </div>`;
+                return;
+            }
+
+            // مزامنة بيانات الموديل إذا تم تعديلها في لوحة الأدمن
+            if (typeof getEmeryDynamicCatalog === 'function') {
+                const dynCat = getEmeryDynamicCatalog();
+                const allDyn = [...(dynCat.bra || []), ...(dynCat.panty || []), ...(dynCat.set || []), ...(dynCat.lingerie || [])];
+                const updatedMatch = allDyn.find(item => item.id === currentProd.id);
+                if (updatedMatch) currentProd = updatedMatch;
+            }
+
+            if (!currentProd.colors || currentProd.colors.length === 0) {
+                currentProd.colors = [{ code: '#a8205a', name: 'الأساسي', imgs: [currentProd.img || 'images/logo.jpeg'], outOfStock: false }];
+            } else {
+                currentProd.colors = currentProd.colors.map(c => {
+                    const imgs = Array.isArray(c.imgs) ? c.imgs : String(c.imgs || currentProd.img).split(',').map(s => s.trim()).filter(Boolean);
+                    return { code: c.code || '#ccc', name: c.name || 'لون', imgs: imgs.length ? imgs : ['images/logo.jpeg'], outOfStock: Boolean(c.outOfStock) };
+                });
+            }
+
+            // قراءة المخزون الدقيق (مقاس محدد داخل لون محدد) من لوحة الأدمن
+            const stockOverrides = JSON.parse(localStorage.getItem('emery_stock_overrides')) || {};
+            const modOverride = stockOverrides[currentProd.id] || { outCombos: [], outColors: [] };
+            outCombosList = Array.isArray(modOverride.outCombos) ? modOverride.outCombos : [];
+            const outColorsList = Array.isArray(modOverride.outColors) ? modOverride.outColors : [];
+
+            currentProd.colors.forEach(c => {
+                if (outColorsList.includes(c.name)) c.outOfStock = true;
+            });
+            const pPrice = parseFloat(currentProd.price) || 0;
+            const sizesList = String(currentProd.sizes || 'M,L,XL,XXL').split(/[,،/\-|]+/).map(s => s.trim()).filter(Boolean);
+
+            const firstAvailableColorIdx = currentProd.colors.findIndex(c => !c.outOfStock);
+            activeColorIdx = firstAvailableColorIdx !== -1 ? firstAvailableColorIdx : 0;
+           const activeColorObj = currentProd.colors.at(activeColorIdx);
+const firstImg = (activeColorObj && Array.isArray(activeColorObj.imgs) && activeColorObj.imgs.length > 0)
+    ? activeColorObj.imgs.at(0)
+    : (currentProd.img || 'images/logo.jpeg');
+
+            const colorBtnsHtml = currentProd.colors.map((c, idx) => {
+                const isOut = Boolean(c.outOfStock);
+                return `
+                    <button type="button" class="color-choice-btn ${isOut ? 'out-of-stock' : (idx === activeColorIdx ? 'active' : '')}" onclick="${isOut ? `triggerToastMsg('عذراً، هذا اللون غير متوفر حالياً')` : `selectColorGroup(${idx}, this)`}">
+                        <span class="color-dot" style="background:${c.code};"></span>
+                        <span>${c.name} ${isOut ? '<span class="out-of-stock-tag">(نفد)</span>' : ''}</span>
+                    </button>
+                `;
+            }).join('');
+
+            box.innerHTML = `
+                <div class="gallery-wrapper">
+                    <div class="thumbs-column" id="thumbsColumn"></div>
+                    <div class="main-zoom-box" onclick="openImgLightbox()">
+                        <img id="detailMainImg" src="${firstImg}" onerror="this.src='images/logo.jpeg'" alt="${currentProd.title}">
+                    </div>
+                </div>
+
+                <div class="product-summary">
+                    <h1>${currentProd.title}</h1>
+                    <div class="detail-price">EGP ${pPrice.toFixed(2)}</div>
+                    <p class="detail-desc">${currentProd.desc || 'موديل مميز من إنتاج مصنع Emery بأجود الخامات القطنية.'}</p>
+
+                    <div class="select-row">
+                        <label>اختر اللون لعرض صوره ومقاساته المتاحة:</label>
+                        <div class="color-btns-group">${colorBtnsHtml}</div>
+                    </div>
+
+                    <div class="select-row">
+                        <label>اختر المقاس:</label>
+                        <div class="size-boxes-group" id="sizeBoxesGroup"></div>
+                    </div>
+
+                    <div class="subtotal-box">
+                        <div class="subtotal-line">
+                            <span>1 × ${currentProd.title}</span>
+                            <span>EGP ${pPrice.toFixed(2)}</span>
+                        </div>
+                        <div class="subtotal-total">
+                            <span>المجموع</span>
+                            <span id="dynamicSubtotal">EGP ${pPrice.toFixed(2)}</span>
+                        </div>
+                    </div>
+
+                    <div class="cart-action-row">
+                        <div class="qty-box">
+                            <button type="button" onclick="updateDetailQty(-1)">-</button>
+                            <input type="text" id="detailQty" value="1" readonly>
+                            <button type="button" onclick="updateDetailQty(1)">+</button>
+                        </div>
+                        <button type="button" class="btn-pink-cart" onclick="addDetailToCart()">إضافة إلى السلة</button>
+                    </div>
+                </div>
+            `;
+
+            // إعادة رسم مربعات المقاسات حسب اللون المختار حالياً
+            window.renderSizesForActiveColor = function() {
+                const sizeGroupEl = document.getElementById('sizeBoxesGroup');
+                if (!sizeGroupEl) return;
+                const activeColorObj = currentProd.colors[activeColorIdx] || { name: '' };
+                const activeColorName = activeColorObj.name;
+
+                const isSizeOutForColor = (sz) => {
+                    return Boolean(activeColorObj.outOfStock) || outCombosList.includes(`${activeColorName}_${sz}`);
+                };
+
+                const firstAvailableSz = sizesList.find(sz => !isSizeOutForColor(sz)) || '';
+
+                sizeGroupEl.innerHTML = sizesList.map(sz => {
+                    const isOut = isSizeOutForColor(sz);
+                    return `<button type="button" class="size-box-btn ${isOut ? 'out-of-stock' : (sz === firstAvailableSz ? 'active' : '')}" data-size="${sz}" ${isOut ? 'disabled title="غير متوفر في هذا اللون"' : ''}>${sz}</button>`;
+                }).join('');
+            };
+
+            renderColorThumbs(activeColorIdx);
+            renderSizesForActiveColor();
+        });
+
+        document.addEventListener('click', function(e) {
+            const sizeBtn = e.target.closest('.size-box-btn');
+            if (sizeBtn && !sizeBtn.classList.contains('out-of-stock')) {
+                document.querySelectorAll('.size-box-btn').forEach(b => b.classList.remove('active'));
+                sizeBtn.classList.add('active');
+            }
+        });
+
+        function selectColorGroup(idx, btnEl) {
+            activeColorIdx = idx;
+            document.querySelectorAll('.color-choice-btn').forEach(b => b.classList.remove('active'));
+            btnEl.classList.add('active');
+            renderColorThumbs(idx);
+            if (typeof renderSizesForActiveColor === 'function') renderSizesForActiveColor();
+        }
+
+        function renderColorThumbs(idx) {
+            const imgs = currentProd.colors[idx].imgs;
+            const thumbsCol = document.getElementById('thumbsColumn');
+            thumbsCol.innerHTML = imgs.map((src, i) => `
+                <div class="thumb-item ${i === 0 ? 'active' : ''}" onclick="changeGalleryImg(this, '${src}')">
+                    <img src="${src}" onerror="this.src='images/logo.jpeg'" alt="صورة ${i + 1}">
+                </div>
+            `).join('');
+
+           if (Array.isArray(imgs) && imgs.length > 0) {
+    document.getElementById('detailMainImg').src = imgs.at(0);
+}
+
+        }
+
+        function changeGalleryImg(thumbEl, imgSrc) {
+            document.querySelectorAll('.thumb-item').forEach(t => t.classList.remove('active'));
+            thumbEl.classList.add('active');
+            document.getElementById('detailMainImg').src = imgSrc;
+        }
+
+        function updateDetailQty(delta) {
+            const input = document.getElementById('detailQty');
+            let val = parseInt(input.value) + delta;
+            if (val < 1) val = 1;
+            input.value = val;
+            const sub = val * (parseFloat(currentProd.price) || 0);
+            document.getElementById('dynamicSubtotal').innerText = `EGP ${sub.toFixed(2)}`;
+            document.querySelector('.subtotal-line span:first-child').innerText = `${val} × ${currentProd.title}`;
+        }
+
+        function addDetailToCart() {
+            const activeSizeBtn = document.querySelector('.size-box-btn.active');
+            const activeColorObj = currentProd.colors[activeColorIdx];
+
+            if (!activeSizeBtn || activeSizeBtn.classList.contains('out-of-stock') || (activeColorObj && activeColorObj.outOfStock)) {
+                triggerToastMsg('عذراً، هذا المقاس غير متوفر في هذا اللون حالياً');
+                return;
+            }
+
+            let currentCart = JSON.parse(localStorage.getItem('emery_cart')) || [];
+            const qty = parseInt(document.getElementById('detailQty').value) || 1;
+            const size = activeSizeBtn.getAttribute('data-size');
+            const colorName = activeColorObj.name;
+            const currentImg = document.getElementById('detailMainImg').getAttribute('src');
+
+            const fullTitle = `${currentProd.title} (مقاس ${size} - ${colorName})`;
+            const uniqueKey = `${currentProd.id}_${size}_${colorName}`;
+
+            const ex = currentCart.find(i => i.id === uniqueKey);
+            if (ex) { ex.qty += qty; ex.img = currentImg; }
+            else { currentCart.push({ id: uniqueKey, name: fullTitle, price: parseFloat(currentProd.price) || 0, qty, img: currentImg }); }
+
+            localStorage.setItem('emery_cart', JSON.stringify(currentCart));
+            if (typeof syncCartUI === 'function') syncCartUI();
+            triggerToastMsg(`تمت إضافة "${fullTitle}" إلى السلة بنجاح`);
+        }
+        let currentLightboxIdx = 0;
+        let lbScale = 1, lbPanX = 0, lbPanY = 0, isLbDragging = false, lbStartX = 0, lbStartY = 0;
+
+        function resetLightboxZoom() {
+            lbScale = 1; lbPanX = 0; lbPanY = 0;
+            applyLightboxTransform();
+        }
+
+        function applyLightboxTransform() {
+            const fullImg = document.getElementById('lightboxFullImg');
+            if (!fullImg) return;
+            fullImg.style.transform = `translate(${lbPanX}px, ${lbPanY}px) scale(${lbScale})`;
+            fullImg.style.cursor = lbScale > 1 ? (isLbDragging ? 'grabbing' : 'grab') : 'zoom-in';
+        }
+
+        function openImgLightbox() {
+            const mainImg = document.getElementById('detailMainImg');
+            const modal = document.getElementById('imgLightboxModal');
+            if (!mainImg || !modal) return;
+
+            const imgs = (currentProd && currentProd.colors && currentProd.colors[activeColorIdx])
+                ? currentProd.colors[activeColorIdx].imgs
+                : [mainImg.getAttribute('src')];
+
+            const currentSrc = mainImg.getAttribute('src');
+            currentLightboxIdx = imgs.findIndex(s => s === currentSrc);
+            if (currentLightboxIdx === -1) currentLightboxIdx = 0;
+
+            updateLightboxUI(imgs);
+            modal.style.display = 'flex';
+            document.body.style.overflow = 'hidden';
+        }
+
+        function updateLightboxUI(imgs) {
+            const fullImg = document.getElementById('lightboxFullImg');
+            const thumbsRow = document.getElementById('lightboxThumbsRow');
+            if (!fullImg || !thumbsRow) return;
+
+            resetLightboxZoom();
+            fullImg.src = imgs[currentLightboxIdx];
+            thumbsRow.innerHTML = imgs.map((src, i) => `
+                <img src="${src}" onclick="selectLightboxThumb(${i})" style="width:65px; height:75px; object-fit:cover; border-radius:6px; cursor:pointer; border:2px solid ${i === currentLightboxIdx ? '#e91e63' : 'transparent'}; opacity:${i === currentLightboxIdx ? '1' : '0.55'};">
+            `).join('');
+        }
+
+        function selectLightboxThumb(idx) {
+            const imgs = currentProd.colors[activeColorIdx].imgs;
+            if (imgs[idx]) { currentLightboxIdx = idx; updateLightboxUI(imgs); }
+        }
+
+        function stepLightboxImg(dir) {
+            const imgs = currentProd.colors[activeColorIdx].imgs;
+            if (imgs.length <= 1) return;
+            currentLightboxIdx = (currentLightboxIdx + dir + imgs.length) % imgs.length;
+            updateLightboxUI(imgs);
+        }
+
+        function closeImgLightbox() {
+            document.getElementById('imgLightboxModal').style.display = 'none';
+            document.body.style.overflow = 'auto';
+            resetLightboxZoom();
+        }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            const modal = document.getElementById('imgLightboxModal');
+            const fullImg = document.getElementById('lightboxFullImg');
+            if (!modal || !fullImg) return;
+
+            modal.addEventListener('wheel', function(e) {
+                if (modal.style.display !== 'flex') return;
+                e.preventDefault();
+                lbScale = e.deltaY < 0 ? Math.min(lbScale + 0.25, 4) : Math.max(lbScale - 0.25, 1);
+                if (lbScale === 1) { lbPanX = 0; lbPanY = 0; }
+                applyLightboxTransform();
+            }, { passive: false });
+
+            fullImg.addEventListener('mousedown', function(e) {
+                if (lbScale <= 1) return;
+                e.preventDefault();
+                isLbDragging = true;
+                lbStartX = e.clientX - lbPanX;
+                lbStartY = e.clientY - lbPanY;
+                applyLightboxTransform();
+            });
+
+            window.addEventListener('mousemove', function(e) {
+                if (!isLbDragging) return;
+                lbPanX = e.clientX - lbStartX;
+                lbPanY = e.clientY - lbStartY;
+                applyLightboxTransform();
+            });
+
+            window.addEventListener('mouseup', function() {
+                if (isLbDragging) { isLbDragging = false; applyLightboxTransform(); }
+            });
+        });
+    </script>
+    <script src="emery-auth-engine.js?v=300"></script>
+</body>
+</html>

@@ -1407,6 +1407,66 @@ setInterval(function injectOrderStatusSelectors() {
 }, 700);
 
 setInterval(initEmeryAdminProPanel, 500);
+// إضافة التحكم في روابط السوشيال ميديا داخل تبويب "الإعدادات والنبذة"
+function injectSocialLinksAdminSection() {
+    if (document.getElementById('emery-admin-social-box')) return;
+
+    // البحث عن حاوية الإعدادات داخل صفحة الأدمن
+    const settingsContainer = document.getElementById('tab-settings') || document.getElementById('section-settings') || Array.from(document.querySelectorAll('div, section')).find(el => {
+        const txt = (el.innerText || '');
+        return txt.includes('نبذة عن') || txt.includes('رقم الواتساب') || txt.includes('حفظ الإعدادات');
+    });
+
+    if (!settingsContainer) return;
+
+    const savedSocial = JSON.parse(localStorage.getItem('emery_social_links') || '{}');
+
+    const box = document.createElement('div');
+    box.id = 'emery-admin-social-box';
+    box.style.cssText = 'background:#fff; border:1px solid #e2e8f0; border-radius:12px; padding:20px; margin-top:20px; box-shadow:0 2px 8px rgba(0,0,0,0.03);';
+    box.innerHTML = `
+        <h3 style="margin-top:0; color:#881337; font-size:17px; border-bottom:1px solid #f1f5f9; padding-bottom:10px;">🔗 روابط السوشيال ميديا في أسفل الموقع (Footer)</h3>
+        <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(240px, 1fr)); gap:14px; margin-top:14px;">
+            <div>
+                <label style="display:block; font-weight:700; font-size:13px; margin-bottom:6px; color:#1877f2;">رابط صفحة فيسبوك (Facebook)</label>
+                <input type="url" id="socInputFacebook" value="${savedSocial.facebook || ''}" placeholder="https://facebook.com" style="width:100%; padding:10px; border:1px solid #cbd5e1; border-radius:8px; box-sizing:border-box; direction:ltr;">
+            </div>
+            <div>
+                <label style="display:block; font-weight:700; font-size:13px; margin-bottom:6px; color:#e1306c;">رابط حساب إنستجرام (Instagram)</label>
+                <input type="url" id="socInputInstagram" value="${savedSocial.instagram || ''}" placeholder="https://instagram.com" style="width:100%; padding:10px; border:1px solid #cbd5e1; border-radius:8px; box-sizing:border-box; direction:ltr;">
+            </div>
+            <div>
+                <label style="display:block; font-weight:700; font-size:13px; margin-bottom:6px; color:#000000;">رابط حساب تيك توك (TikTok)</label>
+                <input type="url" id="socInputTiktok" value="${savedSocial.tiktok || ''}" placeholder="https://tiktok.com" style="width:100%; padding:10px; border:1px solid #cbd5e1; border-radius:8px; box-sizing:border-box; direction:ltr;">
+            </div>
+            <div>
+                <label style="display:block; font-weight:700; font-size:13px; margin-bottom:6px; color:#25d366;">رابط واتساب المباشر (WhatsApp)</label>
+                <input type="url" id="socInputWhatsapp" value="${savedSocial.whatsapp || ''}" placeholder="https://wa.me" style="width:100%; padding:10px; border:1px solid #cbd5e1; border-radius:8px; box-sizing:border-box; direction:ltr;">
+            </div>
+        </div>
+        <button type="button" onclick="saveEmerySocialLinks()" style="margin-top:16px; background:#881337; color:#fff; border:none; padding:11px 22px; border-radius:8px; font-weight:800; font-size:14px; cursor:pointer;">حفظ ومزامنة روابط السوشيال 💾</button>
+    `;
+
+    settingsContainer.appendChild(box);
+}
+
+window.saveEmerySocialLinks = async function() {
+    const socialData = {
+        facebook: (document.getElementById('socInputFacebook').value || '').trim(),
+        instagram: (document.getElementById('socInputInstagram').value || '').trim(),
+        tiktok: (document.getElementById('socInputTiktok').value || '').trim(),
+        whatsapp: (document.getElementById('socInputWhatsapp').value || '').trim()
+    };
+
+    localStorage.setItem('emery_social_links', JSON.stringify(socialData));
+
+    if (typeof window.forcePushEmeryToCloud === 'function') {
+        await window.forcePushEmeryToCloud(false);
+    }
+    alert('✅ تم حفظ روابط السوشيال ميديا ومزامنتها لجميع صفحات الموقع!');
+};
+
+setInterval(injectSocialLinksAdminSection, 600);
     </script>
     <script src="firebase-sync.js?v=350"></script>
     <script src="emery-auth-engine.js?v=350"></script>

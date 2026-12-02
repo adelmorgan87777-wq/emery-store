@@ -605,3 +605,62 @@ document.addEventListener(
 );
 
 setInterval(enforceOutOfStockOnProductPage, 350);
+// تطبيق روابط السوشيال ميديا المحفوظة من الأدمن على أيقونات أسفل الصفحة (Footer)
+function applyEmeryFooterSocialLinks() {
+  let social = {};
+  try {
+    social = JSON.parse(localStorage.getItem("emery_social_links") || "{}");
+  } catch (e) {}
+
+  const footerArea =
+    document.querySelector("footer, .footer, .site-footer") || document.body;
+  footerArea.querySelectorAll("a").forEach((link) => {
+    const href = (link.getAttribute("href") || "").toLowerCase();
+    const html = (link.innerHTML || "").toLowerCase();
+    const aria = (
+      link.getAttribute("aria-label") ||
+      link.title ||
+      ""
+    ).toLowerCase();
+
+    if (
+      social.facebook &&
+      (href.includes("facebook") ||
+        html.includes("facebook") ||
+        aria.includes("facebook") ||
+        aria.includes("فيس"))
+    ) {
+      link.href = social.facebook;
+      link.target = "_blank";
+    } else if (
+      social.instagram &&
+      (href.includes("instagram") ||
+        html.includes("instagram") ||
+        aria.includes("instagram") ||
+        aria.includes("انست"))
+    ) {
+      link.href = social.instagram;
+      link.target = "_blank";
+    } else if (
+      social.tiktok &&
+      (href.includes("tiktok") ||
+        html.includes("tiktok") ||
+        aria.includes("tiktok") ||
+        aria.includes("تيك"))
+    ) {
+      link.href = social.tiktok;
+      link.target = "_blank";
+    } else if (
+      social.whatsapp &&
+      (href.includes("wa.me") ||
+        href.includes("whatsapp") ||
+        html.includes("whatsapp") ||
+        aria.includes("واتس"))
+    ) {
+      link.href = social.whatsapp;
+      link.target = "_blank";
+    }
+  });
+}
+
+setInterval(applyEmeryFooterSocialLinks, 800);

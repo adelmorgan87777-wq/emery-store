@@ -1243,59 +1243,64 @@ sidebarObserver.observe(document.body, { childList: true, subtree: true });
 function openEmeryCustomersTab(e) {
     if (e) { e.preventDefault(); e.stopPropagation(); }
 
-    let sec = document.getElementById('emery-customers-section');
-    const statsGrid = document.querySelector('.stats-grid, .cards-grid, [style*="grid-template-columns"]');
-    const mainArea = statsGrid ? statsGrid.parentElement : document.querySelector('main, .main-content');
-    if (!mainArea) return;
+    // إخراج لوحة التحكم من وضع "الإعدادات والنبذة" تلقائياً إن كان مفتوحاً
+    const modelsTab = Array.from(document.querySelectorAll('div, button, a, li')).find(el =>
+        el.id !== 'nav-customers-tab' && (el.innerText || '').trim() === 'الموديلات والألوان'
+    );
+    if (modelsTab) modelsTab.click();
 
-    const allHeadings = Array.from(mainArea.querySelectorAll('h1, h2, h3, div')).filter(el => {
-        const t = (el.innerText || '').trim();
-        return el.children.length === 0 && (t.startsWith('إدارة ') || t.startsWith('سجل '));
-    });
-    if (allHeadings.length > 0) {
-        allHeadings.innerText = 'إدارة حسابات العملاء والحظر (Block)';
-        if (allHeadings.nextElementSibling) {
-            allHeadings.nextElementSibling.innerText = 'عرض جميع العملاء المسجلين والتحكم في حظر أو فك حظر أي حساب';
-        }
-    }
+    setTimeout(() => {
+        let sec = document.getElementById('emery-customers-section');
+        const statsGrid = document.querySelector('.stats-grid, .cards-grid, [style*="grid-template-columns"]');
+        const mainArea = statsGrid ? statsGrid.parentElement : document.querySelector('main, .main-content');
+        if (!mainArea) return;
 
-    if (!sec) {
-        sec = document.createElement('div');
-        sec.id = 'emery-customers-section';
-        sec.style.cssText = 'background:#fff; border:1px solid #e2e8f0; border-radius:14px; padding:22px; margin:20px 0; box-shadow:0 4px 15px rgba(0,0,0,0.04);';
-        sec.innerHTML = `
-            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; border-bottom:1px solid #f1f5f9; padding-bottom:12px; margin-bottom:16px;">
-                <h3 style="margin:0; color:#881337; font-size:18px;">👥 إدارة حسابات العملاء والحظر / فك الحظر</h3>
-                <button type="button" onclick="loadAdminUsersList()" style="background:#f8fafc; border:1px solid #cbd5e1; padding:6px 14px; border-radius:8px; cursor:pointer; font-weight:700; font-size:13px;">تحديث القائمة 🔄</button>
-            </div>
-            <div id="adminUsersTableBox" style="overflow-x:auto;">جاري تحميل قائمة العملاء...</div>
-        `;
-        mainArea.appendChild(sec);
-    }
-
-        // إخفاء جميع أقسام لوحة الإدارة وصفحة الإعدادات والسوشيال ميديا لعرض العملاء مستقلة تماماً
-    Array.from(mainArea.children).forEach(child => {
-        if (child.id !== 'emery-customers-section' && child.id !== 'emery-top-visitors-bar' && child !== statsGrid && child !== mainArea.firstElementChild) {
-            child.style.setProperty('display', 'none', 'important');
-        }
-    });
-
-    // إغلاق قسم الإعدادات وصندوق روابط السوشيال ميديا تحديداً إن كانا في حاوية فرعية
-    document.querySelectorAll('#tab-settings, #section-settings, #emery-admin-social-box, [id*="settings"], [class*="settings"]').forEach(el => {
-        el.style.setProperty('display', 'none', 'important');
-    });
-
-    sec.style.display = 'block';
-
-    const navBtn = document.getElementById('nav-customers-tab');
-    if (navBtn && navBtn.parentNode) {
-        Array.from(navBtn.parentNode.children).forEach(sib => {
-            sib.classList.remove('active');
-            sib.style.background = 'transparent';
+        const allHeadings = Array.from(mainArea.querySelectorAll('h1, h2, h3, div')).filter(el => {
+            const t = (el.innerText || '').trim();
+            return el.children.length === 0 && (t.startsWith('إدارة ') || t.startsWith('سجل '));
         });
-        navBtn.style.background = '#881337';
-        navBtn.style.color = '#fff';
-    }
+        if (allHeadings.length > 0) {
+            allHeadings.innerText = 'إدارة حسابات العملاء والحظر (Block)';
+            if (allHeadings.nextElementSibling) {
+                allHeadings.nextElementSibling.innerText = 'عرض جميع العملاء المسجلين والتحكم في حظر أو فك حظر أي حساب';
+            }
+        }
+
+        if (!sec) {
+            sec = document.createElement('div');
+            sec.id = 'emery-customers-section';
+            sec.style.cssText = 'background:#fff; border:1px solid #e2e8f0; border-radius:14px; padding:22px; margin:20px 0; box-shadow:0 4px 15px rgba(0,0,0,0.04);';
+            sec.innerHTML = `
+                <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; border-bottom:1px solid #f1f5f9; padding-bottom:12px; margin-bottom:16px;">
+                    <h3 style="margin:0; color:#881337; font-size:18px;">👥 إدارة حسابات العملاء والحظر / فك الحظر</h3>
+                    <button type="button" onclick="loadAdminUsersList()" style="background:#f8fafc; border:1px solid #cbd5e1; padding:6px 14px; border-radius:8px; cursor:pointer; font-weight:700; font-size:13px;">تحديث القائمة 🔄</button>
+                </div>
+                <div id="adminUsersTableBox" style="overflow-x:auto;">جاري تحميل قائمة العملاء...</div>
+            `;
+            mainArea.appendChild(sec);
+        }
+
+        Array.from(mainArea.children).forEach(child => {
+            if (child.id !== 'emery-customers-section' && child.id !== 'emery-top-visitors-bar' && child !== statsGrid && child !== mainArea.firstElementChild) {
+                child.style.display = 'none';
+            }
+        });
+
+        sec.style.display = 'block';
+
+        const navBtn = document.getElementById('nav-customers-tab');
+        if (navBtn && navBtn.parentNode) {
+            Array.from(navBtn.parentNode.children).forEach(sib => {
+                sib.classList.remove('active');
+                sib.style.background = 'transparent';
+            });
+            navBtn.style.background = '#881337';
+            navBtn.style.color = '#fff';
+        }
+
+        loadAdminUsersList();
+    }, 40);
+}
 //  إغلاق تبويب "العملاء والحظر" وإزالة اللون العنابي عنه تلقائياً عند الضغط على أي زر آخر أو "الإعدادات والنبذة"
 document.addEventListener('click', function(e) {
     const navBtn = document.getElementById('nav-customers-tab');
@@ -1312,9 +1317,7 @@ document.addEventListener('click', function(e) {
     }
 }, true);
 
-    loadAdminUsersList();
-}
- // 4. جلب وعرض جدول العملاء وأزرار الحظر / فك الحظر
+   // 4. جلب وعرض جدول العملاء وأزرار الحظر / فك الحظر
 async function loadAdminUsersList() {
     const box = document.getElementById('adminUsersTableBox');
     if (!box) return;

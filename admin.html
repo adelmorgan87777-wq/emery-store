@@ -1233,17 +1233,15 @@ function ensureCustomersTabExists() {
     navBtn.innerHTML = `<span>👥 العملاء والحظر</span><span id="navUsersCountBadge" style="background:#881337; color:#fff; padding:2px 8px; border-radius:12px; font-size:11px;">0</span>`;
     navBtn.addEventListener('click', openEmeryCustomersTab);
 
-    // إدراج الزر في أعلى القائمة الجانبية قبل "الموديلات والألوان" بعيداً عن حاوية الإعدادات
     rowItem.parentNode.insertBefore(navBtn, rowItem);
 }
+
 const sidebarObserver = new MutationObserver(() => ensureCustomersTabExists());
 sidebarObserver.observe(document.body, { childList: true, subtree: true });
 
-// 3. فتح صفحة العملاء والحظر كصفحة مستقلة وتحديث العنوان العلوي
 function openEmeryCustomersTab(e) {
     if (e) { e.preventDefault(); e.stopPropagation(); }
 
-    // إخراج لوحة التحكم من وضع "الإعدادات والنبذة" تلقائياً إن كان مفتوحاً
     const modelsTab = Array.from(document.querySelectorAll('div, button, a, li')).find(el =>
         el.id !== 'nav-customers-tab' && (el.innerText || '').trim() === 'الموديلات والألوان'
     );
@@ -1260,9 +1258,9 @@ function openEmeryCustomersTab(e) {
             return el.children.length === 0 && (t.startsWith('إدارة ') || t.startsWith('سجل '));
         });
         if (allHeadings.length > 0) {
-            allHeadings.innerText = 'إدارة حسابات العملاء والحظر (Block)';
-            if (allHeadings.nextElementSibling) {
-                allHeadings.nextElementSibling.innerText = 'عرض جميع العملاء المسجلين والتحكم في حظر أو فك حظر أي حساب';
+            allHeadings[0].innerText = 'إدارة حسابات العملاء والحظر (Block)';
+            if (allHeadings[0].nextElementSibling) {
+                allHeadings[0].nextElementSibling.innerText = 'عرض جميع العملاء المسجلين والتحكم في حظر أو فك حظر أي حساب';
             }
         }
 
@@ -1301,7 +1299,7 @@ function openEmeryCustomersTab(e) {
         loadAdminUsersList();
     }, 40);
 }
-//  إغلاق تبويب "العملاء والحظر" وإزالة اللون العنابي عنه تلقائياً عند الضغط على أي زر آخر أو "الإعدادات والنبذة"
+
 document.addEventListener('click', function(e) {
     const navBtn = document.getElementById('nav-customers-tab');
     if (!navBtn) return;
@@ -1316,7 +1314,6 @@ document.addEventListener('click', function(e) {
         navBtn.style.color = '#e2e8f0';
     }
 }, true);
-
    // 4. جلب وعرض جدول العملاء وأزرار الحظر / فك الحظر
 async function loadAdminUsersList() {
     const box = document.getElementById('adminUsersTableBox');

@@ -1220,19 +1220,21 @@ async function initEmeryAdminProPanel() {
 function ensureCustomersTabExists() {
     if (document.getElementById('nav-customers-tab')) return;
 
+    // البحث عن زر "المخزون الدقيق" لأنه موجود حصرياً داخل القائمة الجانبية الداكنة فقط
     const allEls = Array.from(document.querySelectorAll('div, button, a, li'));
-    const firstTab = allEls.find(el => (el.innerText || '').trim().includes('الموديلات والألوان'));
-    if (!firstTab) return;
+    const inventoryBtn = allEls.find(el => el.children.length === 0 && (el.innerText || '').trim() === 'المخزون الدقيق');
+    if (!inventoryBtn) return;
 
-    const rowItem = firstTab.closest('button, a, li, div[onclick]') || firstTab;
+    const rowItem = inventoryBtn.closest('button, a, li, div[onclick]') || inventoryBtn;
     if (!rowItem || !rowItem.parentNode) return;
 
     const navBtn = document.createElement('div');
     navBtn.id = 'nav-customers-tab';
-    navBtn.style.cssText = 'cursor:pointer; display:flex; justify-content:space-between; align-items:center; padding:12px 16px; border-radius:10px; color:#e2e8f0; font-weight:700; font-size:14px; margin-bottom:6px; transition:0.2s; background:transparent;';
+    navBtn.style.cssText = 'cursor:pointer; display:flex; justify-content:space-between; align-items:center; padding:12px 16px; border-radius:10px; color:#e2e8f0; font-weight:700; font-size:14px; margin:4px 0; transition:0.2s; background:transparent;';
     navBtn.innerHTML = `<span>👥 العملاء والحظر</span><span id="navUsersCountBadge" style="background:#881337; color:#fff; padding:2px 8px; border-radius:12px; font-size:11px;">0</span>`;
     navBtn.addEventListener('click', openEmeryCustomersTab);
 
+    // وضعه داخل القائمة الجانبية الداكنة مباشرةً فوق "المخزون الدقيق"
     rowItem.parentNode.insertBefore(navBtn, rowItem);
 }
 

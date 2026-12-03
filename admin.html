@@ -1220,12 +1220,15 @@ async function initEmeryAdminProPanel() {
 function ensureCustomersTabExists() {
     if (document.getElementById('nav-customers-tab')) return;
 
-    // البحث عن زر "المخزون الدقيق" لأنه موجود حصرياً داخل القائمة الجانبية الداكنة فقط
-    const allEls = Array.from(document.querySelectorAll('div, button, a, li'));
-    const inventoryBtn = allEls.find(el => el.children.length === 0 && (el.innerText || '').trim() === 'المخزون الدقيق');
-    if (!inventoryBtn) return;
+    // البحث عن زر "السلايدر الرئيسي" في القائمة الجانبية
+    const allEls = Array.from(document.querySelectorAll('button, a, li, div'));
+    const sliderBtn = allEls.find(el => {
+        const txt = (el.innerText || '').trim();
+        return txt === 'السلايدر الرئيسي' && el.offsetWidth > 0 && el.offsetWidth < 320;
+    });
+    if (!sliderBtn) return;
 
-    const rowItem = inventoryBtn.closest('button, a, li, div[onclick]') || inventoryBtn;
+    const rowItem = sliderBtn.closest('button, a, li, div[onclick]') || sliderBtn;
     if (!rowItem || !rowItem.parentNode) return;
 
     const navBtn = document.createElement('div');
@@ -1234,10 +1237,8 @@ function ensureCustomersTabExists() {
     navBtn.innerHTML = `<span>👥 العملاء والحظر</span><span id="navUsersCountBadge" style="background:#881337; color:#fff; padding:2px 8px; border-radius:12px; font-size:11px;">0</span>`;
     navBtn.addEventListener('click', openEmeryCustomersTab);
 
-    // وضعه داخل القائمة الجانبية الداكنة مباشرةً فوق "المخزون الدقيق"
-    rowItem.parentNode.insertBefore(navBtn, rowItem);
+    rowItem.parentNode.insertBefore(navBtn, rowItem.nextSibling);
 }
-
 const sidebarObserver = new MutationObserver(() => ensureCustomersTabExists());
 sidebarObserver.observe(document.body, { childList: true, subtree: true });
 

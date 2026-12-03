@@ -1273,10 +1273,16 @@ function openEmeryCustomersTab(e) {
         mainArea.appendChild(sec);
     }
 
+        // إخفاء جميع أقسام لوحة الإدارة وصفحة الإعدادات والسوشيال ميديا لعرض العملاء مستقلة تماماً
     Array.from(mainArea.children).forEach(child => {
         if (child.id !== 'emery-customers-section' && child.id !== 'emery-top-visitors-bar' && child !== statsGrid && child !== mainArea.firstElementChild) {
-            child.style.display = 'none';
+            child.style.setProperty('display', 'none', 'important');
         }
+    });
+
+    // إغلاق قسم الإعدادات وصندوق روابط السوشيال ميديا تحديداً إن كانا في حاوية فرعية
+    document.querySelectorAll('#tab-settings, #section-settings, #emery-admin-social-box, [id*="settings"], [class*="settings"]').forEach(el => {
+        el.style.setProperty('display', 'none', 'important');
     });
 
     sec.style.display = 'block';

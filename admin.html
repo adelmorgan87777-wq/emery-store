@@ -1221,20 +1221,20 @@ function ensureCustomersTabExists() {
     if (document.getElementById('nav-customers-tab')) return;
 
     const allEls = Array.from(document.querySelectorAll('div, button, a, li'));
-    const settingsBtn = allEls.find(el => (el.innerText || '').trim() === 'الإعدادات والنبذة');
-    if (!settingsBtn) return;
+    const firstTab = allEls.find(el => (el.innerText || '').trim().includes('الموديلات والألوان'));
+    if (!firstTab) return;
 
-    // الصعود لأقرب عنصر صف كامل في القائمة الجانبية لمنع التداخل مع زر الإعدادات
-    const rowItem = settingsBtn.closest('button, a, li, div[onclick]') || settingsBtn;
+    const rowItem = firstTab.closest('button, a, li, div[onclick]') || firstTab;
     if (!rowItem || !rowItem.parentNode) return;
 
     const navBtn = document.createElement('div');
     navBtn.id = 'nav-customers-tab';
-    navBtn.style.cssText = 'cursor:pointer; display:flex; justify-content:space-between; align-items:center; padding:12px 16px; border-radius:10px; color:#e2e8f0; font-weight:700; font-size:14px; margin-top:6px; transition:0.2s; background:transparent;';
+    navBtn.style.cssText = 'cursor:pointer; display:flex; justify-content:space-between; align-items:center; padding:12px 16px; border-radius:10px; color:#e2e8f0; font-weight:700; font-size:14px; margin-bottom:6px; transition:0.2s; background:transparent;';
     navBtn.innerHTML = `<span>👥 العملاء والحظر</span><span id="navUsersCountBadge" style="background:#881337; color:#fff; padding:2px 8px; border-radius:12px; font-size:11px;">0</span>`;
     navBtn.addEventListener('click', openEmeryCustomersTab);
 
-    rowItem.parentNode.insertBefore(navBtn, rowItem.nextSibling);
+    // إدراج الزر في أعلى القائمة الجانبية قبل "الموديلات والألوان" بعيداً عن حاوية الإعدادات
+    rowItem.parentNode.insertBefore(navBtn, rowItem);
 }
 const sidebarObserver = new MutationObserver(() => ensureCustomersTabExists());
 sidebarObserver.observe(document.body, { childList: true, subtree: true });

@@ -1245,8 +1245,9 @@ sidebarObserver.observe(document.body, { childList: true, subtree: true });
 function openEmeryCustomersTab(e) {
     if (e) { e.preventDefault(); e.stopPropagation(); }
 
+    // 1. النقر على "الموديلات والألوان" (باستخدام includes لتجاوز رقم 14) لإخراج النظام من وضع الإعدادات رسمياً
     const modelsTab = Array.from(document.querySelectorAll('div, button, a, li')).find(el =>
-        el.id !== 'nav-customers-tab' && (el.innerText || '').trim() === 'الموديلات والألوان'
+        el.id !== 'nav-customers-tab' && el.offsetWidth > 0 && el.offsetWidth < 320 && (el.innerText || '').includes('الموديلات والألوان')
     );
     if (modelsTab) modelsTab.click();
 
@@ -1261,9 +1262,9 @@ function openEmeryCustomersTab(e) {
             return el.children.length === 0 && (t.startsWith('إدارة ') || t.startsWith('سجل '));
         });
         if (allHeadings.length > 0) {
-            allHeadings[0].innerText = 'إدارة حسابات العملاء والحظر (Block)';
-            if (allHeadings[0].nextElementSibling) {
-                allHeadings[0].nextElementSibling.innerText = 'عرض جميع العملاء المسجلين والتحكم في حظر أو فك حظر أي حساب';
+            allHeadings.innerText = 'إدارة حسابات العملاء والحظر (Block)';
+            if (allHeadings.nextElementSibling) {
+                allHeadings.nextElementSibling.innerText = 'عرض جميع العملاء المسجلين والتحكم في حظر أو فك حظر أي حساب';
             }
         }
 
@@ -1281,11 +1282,14 @@ function openEmeryCustomersTab(e) {
             mainArea.appendChild(sec);
         }
 
+        // 2. إخفاء جميع البطاقات والأقسام الأخرى بما فيها الإعدادات وروابط السوشيال
         Array.from(mainArea.children).forEach(child => {
             if (child.id !== 'emery-customers-section' && child.id !== 'emery-top-visitors-bar' && child !== statsGrid && child !== mainArea.firstElementChild) {
                 child.style.display = 'none';
             }
         });
+        const socialBox = document.getElementById('emery-admin-social-box');
+        if (socialBox) socialBox.style.display = 'none';
 
         sec.style.display = 'block';
 
@@ -1300,7 +1304,7 @@ function openEmeryCustomersTab(e) {
         }
 
         loadAdminUsersList();
-    }, 40);
+    }, 50);
 }
 
 document.addEventListener('click', function(e) {

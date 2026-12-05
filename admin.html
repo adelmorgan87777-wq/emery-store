@@ -1184,214 +1184,130 @@ async function initEmeryAdminProPanel() {
 
     if (document.getElementById('emery-top-visitors-bar')) return;
 
+    // 1. وضع كرتي الزوار (IP) في أعلى لوحة التحكم تحت الهيدر مباشرة
     const statsGrid = document.querySelector('.stats-grid, .cards-grid, [style*="grid-template-columns"]');
     const mainArea = statsGrid ? statsGrid.parentElement : document.querySelector('main, .main-content');
     if (!mainArea) return;
 
-    // 1. شريط عداد الزوار الفريدين بالـ IP في أعلى لوحة الإدارة
     const topVisitorsBar = document.createElement('div');
     topVisitorsBar.id = 'emery-top-visitors-bar';
-       topVisitorsBar.style.cssText = 'display:flex; gap:12px; flex-wrap:wrap; margin-bottom:14px;';
+    topVisitorsBar.style.cssText = 'display:flex; gap:15px; flex-wrap:wrap; margin-bottom:18px;';
     topVisitorsBar.innerHTML = `
-        <div style="flex:1; min-width:180px; background:#fff; padding:8px 16px; border-radius:10px; border:1px solid #fbcfe8; display:flex; justify-content:space-between; align-items:center;">
-            <span style="font-size:13px; color:#881337; font-weight:800;">👁️ إجمالي الزوار الفريدين (IP)</span>
-            <span id="adminTotalUniqueVisitors" style="font-size:20px; font-weight:900; color:#881337;">0</span>
+        <div style="flex:1; min-width:200px; background:#fff; padding:16px 20px; border-radius:12px; border:1px solid #fbcfe8; display:flex; justify-content:space-between; align-items:center; box-shadow:0 2px 8px rgba(0,0,0,0.03);">
+            <div>
+                <div style="font-size:13px; color:#881337; font-weight:800;">إجمالي الزوار الفريدين (IP)</div>
+                <div style="font-size:11px; color:#64748b;">بدون تكرار لنفس الزائر</div>
+            </div>
+            <div id="adminTotalUniqueVisitors" style="font-size:28px; font-weight:900; color:#881337;">0</div>
         </div>
-        <div style="flex:1; min-width:180px; background:#fff; padding:8px 16px; border-radius:10px; border:1px solid #bbf7d0; display:flex; justify-content:space-between; align-items:center;">
-            <span style="font-size:13px; color:#166534; font-weight:800;">📅 زوار اليوم الفريدين</span>
-            <span id="adminTodayUniqueVisitors" style="font-size:20px; font-weight:900; color:#166534;">0</span>
+        <div style="flex:1; min-width:200px; background:#fff; padding:16px 20px; border-radius:12px; border:1px solid #bbf7d0; display:flex; justify-content:space-between; align-items:center; box-shadow:0 2px 8px rgba(0,0,0,0.03);">
+            <div>
+                <div style="font-size:13px; color:#166534; font-weight:800;">زوار اليوم الفريدين</div>
+                <div style="font-size:11px; color:#64748b;">تحديث لحظي من Cloudflare</div>
+            </div>
+            <div id="adminTodayUniqueVisitors" style="font-size:28px; font-weight:900; color:#166534;">0</div>
         </div>
     `;
     mainArea.insertBefore(topVisitorsBar, statsGrid || mainArea.firstChild);
 
-    try {
-        const vRes = await fetch('/api/emery-sync?action=visit&t=' + Date.now(), { cache: 'no-store' });
-        if (vRes.ok) {
-            const vData = await vRes.json();
-            document.getElementById('adminTotalUniqueVisitors').innerText = vData.totalUnique ?? 0;
-            document.getElementById('adminTodayUniqueVisitors').innerText = vData.todayUnique ?? 0;
+    // 2. إضافة تبويب "العملاء والحظر (Block)" في القائمة الجانبية
+     if (!document.getElementById('nav-customers-tab')) {
+        const allItems = Array.from(document.querySelectorAll('div, button, a, li'));
+        const settingsItem = allItems.find(el => el.children.length <= 2 && (el.innerText || '').trim().includes('الإعدادات والنبذة'));
+        
+        if (settingsItem && settingsItem.parentElement) {
+            const navBtn = document.createElement('div');
+            navBtn.id = 'nav-customers-tab';
+            navBtn.className = settingsItem.className;
+            navBtn.style.cssText = 'cursor:pointer; display:flex; justify-content:space-between; align-items:center; padding:12px 16px; border-radius:10px; color:#e2e8f0; font-weight:700; font-size:14px; margin-top:6px; transition:0.2s;';
+            navBtn.innerHTML = `<span>👥 العملاء والحظر (Block)</span><span id="navUsersCountBadge" style="background:#881337; color:#fff; padding:2px 8px; border-radius:12px; font-size:11px;">0</span>`;
+            navBtn.onmouseover = () => { navBtn.style.background = 'rgba(255,255,255,0.08)'; };
+            navBtn.onmouseout = () => { if (document.getElementById('emery-customers-section').style.display !== 'block') navBtn.style.background = 'transparent'; };
+            navBtn.onclick = openEmeryCustomersTab;
+
+            settingsItem.parentElement.insertBefore(navBtn, settingsItem.nextSibling);
         }
+    }
+
+    // 3. إنشاء حاوية قسم العملاء وفك الحظر (تظهر عند الضغط على التبويب الجانبي)
+    const usersSection = document.createElement('div');
+    usersSection.id = 'emery-customers-section';
+    usersSection.style.cssText = 'display:none; background:#fff; border:1px solid #e2e8f0; border-radius:14px; padding:22px; margin-bottom:20px; box-shadow:0 4px 15px rgba(0,0,0,0.04);';
+    usersSection.innerHTML = `
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; border-bottom:1px solid #f1f5f9; padding-bottom:12px; margin-bottom:16px;">
+            <h3 style="margin:0; color:#881337; font-size:18px;">👥 إدارة حسابات العملاء والحظر / فك الحظر</h3>
+            <button type="button" onclick="loadAdminUsersList()" style="background:#f8fafc; border:1px solid #cbd5e1; padding:6px 14px; border-radius:8px; cursor:pointer; font-weight:700; font-size:13px;">تحديث القائمة 🔄</button>
+        </div>
+        <div id="adminUsersTableBox" style="overflow-x:auto;">جاري تحميل قائمة العملاء...</div>
+    `;
+    mainArea.insertBefore(usersSection, topVisitorsBar.nextSibling);
+
+    // جلب إحصائيات الزوار
+    try {
+        const vRes = await fetch('https://workers.dev');
+        const vData = await vRes.json();
+        document.getElementById('adminTotalUniqueVisitors').innerText = vData.totalUnique ?? 0;
+        document.getElementById('adminTodayUniqueVisitors').innerText = vData.todayUnique ?? 0;
     } catch (e) {}
 
     loadAdminUsersList();
 }
-
-// 2. تثبيت زر "العملاء والحظر" في القائمة الجانبية تحت "الإعدادات والنبذة" بشكل دائم
-function ensureCustomersTabExists() {
-    if (document.getElementById('nav-customers-tab')) return;
-
-    // البحث عن زر "السلايدر الرئيسي" في القائمة الجانبية
-    const allEls = Array.from(document.querySelectorAll('button, a, li, div'));
-    const sliderBtn = allEls.find(el => {
-        const txt = (el.innerText || '').trim();
-        return txt === 'السلايدر الرئيسي' && el.offsetWidth > 0 && el.offsetWidth < 320;
-    });
-    if (!sliderBtn) return;
-
-    const rowItem = sliderBtn.closest('button, a, li, div[onclick]') || sliderBtn;
-    if (!rowItem || !rowItem.parentNode) return;
-
-    const navBtn = document.createElement('div');
-    navBtn.id = 'nav-customers-tab';
-    navBtn.style.cssText = 'cursor:pointer; display:flex; justify-content:space-between; align-items:center; padding:12px 16px; border-radius:10px; color:#e2e8f0; font-weight:700; font-size:14px; margin:4px 0; transition:0.2s; background:transparent;';
-    navBtn.innerHTML = `<span>👥 العملاء والحظر</span><span id="navUsersCountBadge" style="background:#881337; color:#fff; padding:2px 8px; border-radius:12px; font-size:11px;">0</span>`;
-    navBtn.addEventListener('click', openEmeryCustomersTab);
-
-    rowItem.parentNode.insertBefore(navBtn, rowItem.nextSibling);
-}
-const sidebarObserver = new MutationObserver(() => ensureCustomersTabExists());
-sidebarObserver.observe(document.body, { childList: true, subtree: true });
 
 function openEmeryCustomersTab(e) {
     if (e) { e.preventDefault(); e.stopPropagation(); }
 
-    // 1. النقر على "الموديلات والألوان" (باستخدام includes لتجاوز رقم 14) لإخراج النظام من وضع الإعدادات رسمياً
-    const modelsTab = Array.from(document.querySelectorAll('div, button, a, li')).find(el =>
-        el.id !== 'nav-customers-tab' && el.offsetWidth > 0 && el.offsetWidth < 320 && (el.innerText || '').includes('الموديلات والألوان')
-    );
-    if (modelsTab) modelsTab.click();
+    let sec = document.getElementById('emery-customers-section');
+    const statsGrid = document.querySelector('.stats-grid, .cards-grid, [style*="grid-template-columns"]');
+    const mainArea = statsGrid ? statsGrid.parentElement : document.querySelector('main, .main-content');
+    if (!mainArea) return;
 
-    setTimeout(() => {
-        let sec = document.getElementById('emery-customers-section');
-        const statsGrid = document.querySelector('.stats-grid, .cards-grid, [style*="grid-template-columns"]');
-        const mainArea = statsGrid ? statsGrid.parentElement : document.querySelector('main, .main-content');
-        if (!mainArea) return;
-
-        const allHeadings = Array.from(mainArea.querySelectorAll('h1, h2, h3, div')).filter(el => {
-            const t = (el.innerText || '').trim();
-            return el.children.length === 0 && (t.startsWith('إدارة ') || t.startsWith('سجل '));
-        });
-        if (allHeadings.length > 0) {
-            allHeadings.innerText = 'إدارة حسابات العملاء والحظر (Block)';
-            if (allHeadings.nextElementSibling) {
-                allHeadings.nextElementSibling.innerText = 'عرض جميع العملاء المسجلين والتحكم في حظر أو فك حظر أي حساب';
-            }
-        }
-
-        if (!sec) {
-            sec = document.createElement('div');
-            sec.id = 'emery-customers-section';
-            sec.style.cssText = 'background:#fff; border:1px solid #e2e8f0; border-radius:14px; padding:22px; margin:20px 0; box-shadow:0 4px 15px rgba(0,0,0,0.04);';
-            sec.innerHTML = `
-                <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; border-bottom:1px solid #f1f5f9; padding-bottom:12px; margin-bottom:16px;">
-                    <h3 style="margin:0; color:#881337; font-size:18px;">👥 إدارة حسابات العملاء والحظر / فك الحظر</h3>
-                    <button type="button" onclick="loadAdminUsersList()" style="background:#f8fafc; border:1px solid #cbd5e1; padding:6px 14px; border-radius:8px; cursor:pointer; font-weight:700; font-size:13px;">تحديث القائمة 🔄</button>
-                </div>
-                <div id="adminUsersTableBox" style="overflow-x:auto;">جاري تحميل قائمة العملاء...</div>
-            `;
-            mainArea.appendChild(sec);
-        }
-
-        // 2. إخفاء جميع البطاقات والأقسام الأخرى بما فيها الإعدادات وروابط السوشيال
-        Array.from(mainArea.children).forEach(child => {
-            if (child.id !== 'emery-customers-section' && child.id !== 'emery-top-visitors-bar' && child !== statsGrid && child !== mainArea.firstElementChild) {
-                child.style.display = 'none';
-            }
-        });
-        const socialBox = document.getElementById('emery-admin-social-box');
-        if (socialBox) socialBox.style.display = 'none';
-
-        sec.style.display = 'block';
-
-        const navBtn = document.getElementById('nav-customers-tab');
-        if (navBtn && navBtn.parentNode) {
-            Array.from(navBtn.parentNode.children).forEach(sib => {
-                sib.classList.remove('active');
-                sib.style.background = 'transparent';
-            });
-            navBtn.style.background = '#881337';
-            navBtn.style.color = '#fff';
-        }
-
-        loadAdminUsersList();
-    }, 50);
-}
-
-document.addEventListener('click', function(e) {
-    const navBtn = document.getElementById('nav-customers-tab');
-    if (!navBtn) return;
-
-    const clickedText = (e.target.innerText || '').trim();
-    const isOtherSidebarBtn = (navBtn.parentNode && navBtn.parentNode.contains(e.target) && !navBtn.contains(e.target)) || clickedText.includes('الإعدادات والنبذة');
-
-    if (isOtherSidebarBtn) {
-        const sec = document.getElementById('emery-customers-section');
-        if (sec) sec.style.display = 'none';
-        navBtn.style.background = 'transparent';
-        navBtn.style.color = '#e2e8f0';
-    }
-}, true);
-   // 4. جلب وعرض جدول العملاء وأزرار الحظر / فك الحظر
-async function loadAdminUsersList() {
-    const box = document.getElementById('adminUsersTableBox');
-    if (!box) return;
-
-    let users = JSON.parse(localStorage.getItem('emery_local_users_cache') || '[]');
-    try {
-        const res = await fetch('/api/emery-sync?action=auth&t=' + Date.now(), {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ action: 'list_users' })
-        });
-        if (res.ok) {
-            const data = await res.json();
-            if (data && data.ok && Array.isArray(data.users)) {
-                users = data.users;
-                localStorage.setItem('emery_local_users_cache', JSON.stringify(users));
-            }
-        }
-    } catch (e) {}
-
-    const badge = document.getElementById('navUsersCountBadge');
-    if (badge) badge.innerText = users.length;
-
-    if (users.length === 0) {
-        box.innerHTML = '<p style="color:#64748b; text-align:center; padding:20px; font-weight:700;">لا يوجد عملاء مسجلون حتى الآن. سيظهر كل عميل هنا فور تسجيله من الموقع.</p>';
-        return;
+    // تغيير العنوان العلوي للصفحة ليطابق تبويب العملاء والحظر
+       // تغيير العنوان والوصف في الشريط العلوي بجانب زر "مزامنة للسحابة الآن"
+    const syncBtn = Array.from(mainArea.querySelectorAll('button')).find(b => (b.innerText || '').includes('مزامنة'));
+    const topHeaderBar = syncBtn ? syncBtn.parentElement.parentElement : mainArea.firstElementChild;
+    if (topHeaderBar) {
+        const titleEl = topHeaderBar.querySelector('h1, h2, h3, h4, div[style*="font-weight: 800"], div[style*="font-weight: 900"], div[style*="font-size: 20px"], div[style*="font-size: 22px"]');
+        const subEl = titleEl ? titleEl.nextElementSibling : null;
+        if (titleEl) titleEl.innerText = 'إدارة حسابات العملاء والحظر (Block)';
+        if (subEl) subEl.innerText = 'عرض جميع العملاء المسجلين والتحكم في حظر أو فك حظر أي حساب';
     }
 
-    box.innerHTML = `
-        <table style="width:100%; border-collapse:collapse; text-align:right; font-size:14px;">
-            <thead>
-                <tr style="background:#f8fafc; border-bottom:1px solid #e2e8f0;">
-                    <th style="padding:10px;">الاسم</th>
-                    <th style="padding:10px;">البريد الإلكتروني</th>
-                    <th style="padding:10px;">طريقة التسجيل</th>
-                    <th style="padding:10px;">IP</th>
-                    <th style="padding:10px;">الحالة</th>
-                    <th style="padding:10px;">التحكم (حظر / فك حظر)</th>
-                </tr>
-            </thead>
-            <tbody>
-                ${users.map(u => `
-                    <tr style="border-bottom:1px solid #f1f5f9;">
-                        <td style="padding:10px; font-weight:700;">${u.name}</td>
-                        <td style="padding:10px;">${u.email}</td>
-                        <td style="padding:10px;">${u.provider || 'email'}</td>
-                        <td style="padding:10px; font-family:monospace;">${u.lastIP || '-'}</td>
-                        <td style="padding:10px; font-weight:800; color:${u.banned ? '#dc2626' : '#16a34a'};">${u.banned ? 'محظور 🚫' : 'نشط ✅'}</td>
-                        <td style="padding:10px;">
-                            <button type="button" onclick="toggleBanCustomer('${u.email}', ${!u.banned})" style="padding:6px 14px; border:none; border-radius:6px; cursor:pointer; font-weight:700; color:#fff; background:${u.banned ? '#16a34a' : '#dc2626'};">
-                                ${u.banned ? 'فك الحظر (Unblock)' : 'عمل بلوك (Block)'}
-                            </button>
-                        </td>
-                    </tr>
-                `).join('')}
-            </tbody>
-        </table>
-    `;
-}
+    if (!sec) {
+        sec = document.createElement('div');
+        sec.id = 'emery-customers-section';
+        sec.style.cssText = 'background:#fff; border:1px solid #e2e8f0; border-radius:14px; padding:22px; margin:20px 0; box-shadow:0 4px 15px rgba(0,0,0,0.04);';
+        sec.innerHTML = `
+            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; border-bottom:1px solid #f1f5f9; padding-bottom:12px; margin-bottom:16px;">
+                <h3 style="margin:0; color:#881337; font-size:18px;">👥 إدارة حسابات العملاء والحظر / فك الحظر</h3>
+                <button type="button" onclick="loadAdminUsersList()" style="background:#f8fafc; border:1px solid #cbd5e1; padding:6px 14px; border-radius:8px; cursor:pointer; font-weight:700; font-size:13px;">تحديث القائمة 🔄</button>
+            </div>
+            <div id="adminUsersTableBox" style="overflow-x:auto;">جاري تحميل قائمة العملاء...</div>
+        `;
+        mainArea.appendChild(sec);
+    }
 
-async function toggleBanCustomer(email, banState) {
-    await fetch('/api/emery-sync?action=auth', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ action: 'toggle_ban', email, banned: banState })
+    Array.from(mainArea.children).forEach(child => {
+        if (child.id !== 'emery-customers-section' && child.id !== 'emery-top-visitors-bar' && child !== statsGrid && child !== mainArea.firstElementChild) {
+            child.style.display = 'none';
+        }
     });
-    loadAdminUsersList();
+
+    sec.style.display = 'block';
+
+    const navBtn = document.getElementById('nav-customers-tab');
+    if (navBtn && navBtn.parentNode) {
+        Array.from(navBtn.parentNode.children).forEach(sib => {
+            sib.classList.remove('active');
+            sib.style.background = 'transparent';
+        });
+        navBtn.style.background = '#881337';
+        navBtn.style.color = '#fff';
+    }
+
+    if (typeof loadAdminUsersList === 'function') loadAdminUsersList();
 }
 
-// 5. تحديث حالة الطلبات ومزامنتها لصفحة العميل
+// 2. إضافة قائمة منسدلة لتحديث حالة كل طلب في تبويب "الطلبات" ومزامنتها فوراً لصفحة العميل
 window.updateEmeryOrderStatus = async function(orderId, newStatus) {
     const orders = JSON.parse(localStorage.getItem('emery_orders') || '[]');
     const idx = orders.findIndex(o => String(o.id || o.orderId) === String(orderId));
@@ -1400,12 +1316,14 @@ window.updateEmeryOrderStatus = async function(orderId, newStatus) {
     orders[idx].status = newStatus;
     localStorage.setItem('emery_orders', JSON.stringify(orders));
 
+    // إرسال التحديث فوراً لسحابة Cloudflare ليظهر في صفحة العميل (account.html) لحظياً
     if (typeof window.forcePushEmeryToCloud === 'function') {
         await window.forcePushEmeryToCloud(false);
     }
     alert(`تم تحديث حالة الطلب #${orderId} إلى: (${newStatus}) ومزامنتها لصفحة العميل!`);
 };
 
+// حقن أداة تغيير حالة الطلب تلقائياً داخل جدول الطلبات في الأدمن
 setInterval(function injectOrderStatusSelectors() {
     const orders = JSON.parse(localStorage.getItem('emery_orders') || '[]');
     if (orders.length === 0) return;
@@ -1436,70 +1354,149 @@ setInterval(function injectOrderStatusSelectors() {
     });
 }, 700);
 
-setInterval(initEmeryAdminProPanel, 500);
-// إضافة التحكم في روابط السوشيال ميديا داخل تبويب "الإعدادات والنبذة"
-function injectSocialLinksAdminSection() {
-    if (document.getElementById('emery-admin-social-box')) return;
+async function loadAdminUsersList() {
+    const box = document.getElementById('adminUsersTableBox');
+    if (!box) return;
+    box.innerHTML = '<p style="color:#64748b; text-align:center; padding:16px;">جاري الاتصال بالسحابة...</p>';
+    
+    try {
+        const res = await fetch('https://workers.dev' + Date.now(), {
+            method: 'POST',
+            headers: { 'Content-Type': 'text/plain;charset=UTF-8' },
+            body: JSON.stringify({ action: 'list_users' })
+        });
+        
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        const data = await res.json();
+        
+        if (!data || !data.ok) throw new Error('Invalid API Response');
 
-    // البحث عن حاوية الإعدادات داخل صفحة الأدمن
-    const settingsContainer = document.getElementById('tab-settings') || document.getElementById('section-settings') || Array.from(document.querySelectorAll('div, section')).find(el => {
-        const txt = (el.innerText || '');
-        return txt.includes('نبذة عن') || txt.includes('رقم الواتساب') || txt.includes('حفظ الإعدادات');
-    });
+        const users = data.users || [];
+        const badge = document.getElementById('navUsersCountBadge');
+        if (badge) badge.innerText = users.length;
 
-    if (!settingsContainer) return;
-
-    const savedSocial = JSON.parse(localStorage.getItem('emery_social_links') || '{}');
-
-    const box = document.createElement('div');
-    box.id = 'emery-admin-social-box';
-    box.style.cssText = 'background:#fff; border:1px solid #e2e8f0; border-radius:12px; padding:20px; margin-top:20px; box-shadow:0 2px 8px rgba(0,0,0,0.03);';
-    box.innerHTML = `
-        <h3 style="margin-top:0; color:#881337; font-size:17px; border-bottom:1px solid #f1f5f9; padding-bottom:10px;">🔗 روابط السوشيال ميديا في أسفل الموقع (Footer)</h3>
-        <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(240px, 1fr)); gap:14px; margin-top:14px;">
-            <div>
-                <label style="display:block; font-weight:700; font-size:13px; margin-bottom:6px; color:#1877f2;">رابط صفحة فيسبوك (Facebook)</label>
-                <input type="url" id="socInputFacebook" value="${savedSocial.facebook || ''}" placeholder="https://facebook.com" style="width:100%; padding:10px; border:1px solid #cbd5e1; border-radius:8px; box-sizing:border-box; direction:ltr;">
-            </div>
-            <div>
-                <label style="display:block; font-weight:700; font-size:13px; margin-bottom:6px; color:#e1306c;">رابط حساب إنستجرام (Instagram)</label>
-                <input type="url" id="socInputInstagram" value="${savedSocial.instagram || ''}" placeholder="https://instagram.com" style="width:100%; padding:10px; border:1px solid #cbd5e1; border-radius:8px; box-sizing:border-box; direction:ltr;">
-            </div>
-            <div>
-                <label style="display:block; font-weight:700; font-size:13px; margin-bottom:6px; color:#000000;">رابط حساب تيك توك (TikTok)</label>
-                <input type="url" id="socInputTiktok" value="${savedSocial.tiktok || ''}" placeholder="https://tiktok.com" style="width:100%; padding:10px; border:1px solid #cbd5e1; border-radius:8px; box-sizing:border-box; direction:ltr;">
-            </div>
-            <div>
-                <label style="display:block; font-weight:700; font-size:13px; margin-bottom:6px; color:#25d366;">رابط واتساب المباشر (WhatsApp)</label>
-                <input type="url" id="socInputWhatsapp" value="${savedSocial.whatsapp || ''}" placeholder="https://wa.me" style="width:100%; padding:10px; border:1px solid #cbd5e1; border-radius:8px; box-sizing:border-box; direction:ltr;">
-            </div>
-        </div>
-        <button type="button" onclick="saveEmerySocialLinks()" style="margin-top:16px; background:#881337; color:#fff; border:none; padding:11px 22px; border-radius:8px; font-weight:800; font-size:14px; cursor:pointer;">حفظ ومزامنة روابط السوشيال 💾</button>
-    `;
-
-    settingsContainer.appendChild(box);
+        if (users.length === 0) {
+            box.innerHTML = '<p style="color:#166534; background:#f0fdf4; border:1px solid #bbf7d0; border-radius:8px; text-align:center; padding:16px; font-weight:700;">✅ السحابة متصلة بنجاح! لا يوجد عملاء مسجلون حتى الآن. سيظهر كل عميل هنا فور تسجيله من الموقع.</p>';
+            return;
+        }
+        
+        box.innerHTML = `
+            <table style="width:100%; border-collapse:collapse; text-align:right; font-size:14px;">
+                <thead>
+                    <tr style="background:#f8fafc; border-bottom:1px solid #e2e8f0;">
+                        <th style="padding:10px;">الاسم</th>
+                        <th style="padding:10px;">البريد الإلكتروني</th>
+                        <th style="padding:10px;">طريقة التسجيل</th>
+                        <th style="padding:10px;">IP</th>
+                        <th style="padding:10px;">الحالة</th>
+                        <th style="padding:10px;">التحكم (حظر / فك حظر)</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    ${users.map(u => `
+                        <tr style="border-bottom:1px solid #f1f5f9;">
+                            <td style="padding:10px; font-weight:700;">${u.name}</td>
+                            <td style="padding:10px;">${u.email}</td>
+                            <td style="padding:10px;">${u.provider || 'email'}</td>
+                            <td style="padding:10px; font-family:monospace;">${u.lastIP || '-'}</td>
+                            <td style="padding:10px; font-weight:800; color:${u.banned ? '#dc2626' : '#16a34a'};">${u.banned ? 'محظور 🚫' : 'نشط ✅'}</td>
+                            <td style="padding:10px;">
+                                <button type="button" onclick="toggleBanCustomer('${u.email}', ${!u.banned})" style="padding:6px 14px; border:none; border-radius:6px; cursor:pointer; font-weight:700; color:#fff; background:${u.banned ? '#16a34a' : '#dc2626'};">
+                                    ${u.banned ? 'فك الحظر (Unblock)' : 'عمل بلوك (Block)'}
+                                </button>
+                            </td>
+                        </tr>
+                    `).join('')}
+                </tbody>
+            </table>
+        `;
+    } catch (e) {
+        box.innerHTML = `<p style="color:#dc2626; text-align:center; padding:16px;">تعذر قراءة قائمة العملاء (${e.message}). تأكد من الضغط على <b>Deploy</b> داخل محرر كود <b>emery-api</b> على Cloudflare.</p>`;
+    }
 }
 
-window.saveEmerySocialLinks = async function() {
-    const socialData = {
-        facebook: (document.getElementById('socInputFacebook').value || '').trim(),
-        instagram: (document.getElementById('socInputInstagram').value || '').trim(),
-        tiktok: (document.getElementById('socInputTiktok').value || '').trim(),
-        whatsapp: (document.getElementById('socInputWhatsapp').value || '').trim()
-    };
+async function toggleBanCustomer(email, banState) {
+    await fetch('https://workers.dev', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ action: 'toggle_ban', email, banned: banState })
+    });
+    loadAdminUsersList();
+}
 
-    localStorage.setItem('emery_social_links', JSON.stringify(socialData));
+window.addEventListener('load', () => setTimeout(initEmeryAdminProPanel, 500));
+// إضافة تبويب "العملاء والحظر (Block)" تحت "الإعدادات والنبذة" مباشرةً في القائمة الجانبية
+// وضع زر "العملاء والحظر (Block)" داخل القائمة الجانبية الداكنة تحت "الإعدادات والنبذة" مباشرةً
+// وضع زر "العملاء والحظر" مرة واحدة فقط بدون إعادة إنشائه كل 400 مللي ثانية
+// تثبيت زر "العملاء والحظر" في القائمة الجانبية بشكل دائم يمنع اختفاءه نهائياً
+function ensureCustomersTabExists() {
+    if (document.getElementById('nav-customers-tab')) return;
 
-    if (typeof window.forcePushEmeryToCloud === 'function') {
-        await window.forcePushEmeryToCloud(false);
+    const allEls = Array.from(document.querySelectorAll('div, button, a, li'));
+    const settingsBtn = allEls.find(el => (el.innerText || '').trim() === 'الإعدادات والنبذة');
+    if (!settingsBtn || !settingsBtn.parentNode) return;
+
+    const navBtn = document.createElement('div');
+    navBtn.id = 'nav-customers-tab';
+    navBtn.className = settingsBtn.className;
+    navBtn.style.cssText = 'cursor:pointer; display:flex; justify-content:space-between; align-items:center; padding:12px 16px; border-radius:10px; color:#e2e8f0; font-weight:700; font-size:14px; margin-top:6px; transition:0.2s;';
+    navBtn.innerHTML = `<span>👥 العملاء والحظر</span><span id="navUsersCountBadge" style="background:#881337; color:#fff; padding:2px 8px; border-radius:12px; font-size:11px;">0</span>`;
+    navBtn.addEventListener('click', openEmeryCustomersTab);
+
+    settingsBtn.parentNode.insertBefore(navBtn, settingsBtn.nextSibling);
+}
+
+// مراقبة فورية لأي تغيير في الصفحة لإعادة الزر في أجزاء من المللي ثانية إذا أعادت الصفحة رسم نفسها
+const sidebarObserver = new MutationObserver(() => ensureCustomersTabExists());
+sidebarObserver.observe(document.body, { childList: true, subtree: true });
+
+function openEmeryCustomersTab(e) {
+    if (e) { e.preventDefault(); e.stopPropagation(); }
+
+    let sec = document.getElementById('emery-customers-section');
+    const statsGrid = document.querySelector('.stats-grid, .cards-grid, [style*="grid-template-columns"]');
+    const mainArea = statsGrid ? statsGrid.parentElement : document.querySelector('main, .main-content');
+    if (!mainArea) return;
+
+    // إنشاء القسم إن لم يكن موجوداً
+    if (!sec) {
+        sec = document.createElement('div');
+        sec.id = 'emery-customers-section';
+        sec.style.cssText = 'background:#fff; border:1px solid #e2e8f0; border-radius:14px; padding:22px; margin:20px 0; box-shadow:0 4px 15px rgba(0,0,0,0.04);';
+        sec.innerHTML = `
+            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; border-bottom:1px solid #f1f5f9; padding-bottom:12px; margin-bottom:16px;">
+                <h3 style="margin:0; color:#881337; font-size:18px;">👥 إدارة حسابات العملاء والحظر / فك الحظر</h3>
+                <button type="button" onclick="loadAdminUsersList()" style="background:#f8fafc; border:1px solid #cbd5e1; padding:6px 14px; border-radius:8px; cursor:pointer; font-weight:700; font-size:13px;">تحديث القائمة 🔄</button>
+            </div>
+            <div id="adminUsersTableBox" style="overflow-x:auto;">جاري تحميل قائمة العملاء...</div>
+        `;
+        mainArea.appendChild(sec);
     }
-    alert('✅ تم حفظ روابط السوشيال ميديا ومزامنتها لجميع صفحات الموقع!');
-};
 
-setInterval(injectSocialLinksAdminSection, 600);
+    // إخفاء باقي أقسام لوحة الإدارة (مع إبقاء الهيدر والكروت العلوية) لعرض الصفحة مستقلة
+    Array.from(mainArea.children).forEach(child => {
+        if (child.id !== 'emery-customers-section' && child.id !== 'emery-top-visitors-bar' && child !== statsGrid && child !== mainArea.firstElementChild) {
+            child.style.display = 'none';
+        }
+    });
+
+    // إظهار صفحة العملاء والحظر
+    sec.style.display = 'block';
+
+    // تفعيل اللون العنابي على زر القائمة الجانبية
+    const navBtn = document.getElementById('nav-customers-tab');
+    if (navBtn && navBtn.parentNode) {
+        Array.from(navBtn.parentNode.children).forEach(sib => {
+            sib.classList.remove('active');
+            sib.style.background = 'transparent';
+        });
+        navBtn.style.background = '#881337';
+        navBtn.style.color = '#fff';
+    }
+
+    if (typeof loadAdminUsersList === 'function') loadAdminUsersList();
+}
     </script>
-    <script src="firebase-sync.js?v=350"></script>
-    <script src="emery-auth-engine.js?v=350"></script>
+    <script src="emery-auth-engine.js?v=300"></script>
 </body>
 </html>
-

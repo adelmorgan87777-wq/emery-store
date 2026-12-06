@@ -1,4 +1,28 @@
-const EMERY_API_URL = "https://workers.dev";
+const EMERY_API_URL = "/api/emery-sync";
+
+// نظام إشعارات احترافي (Toast) بدلاً من رسائل المتصفح التقليدية
+window.showEmeryToast = function (msg, type = "success") {
+  let box = document.getElementById("emery-toast-container");
+  if (!box) {
+    box = document.createElement("div");
+    box.id = "emery-toast-container";
+    box.style.cssText =
+      "position:fixed; top:20px; left:20px; z-index:999999; display:flex; flex-direction:column; gap:10px;";
+    document.body.appendChild(box);
+  }
+  const toast = document.createElement("div");
+  const bg =
+    type === "error" ? "#dc2626" : type === "warn" ? "#d97706" : "#166534";
+  const icon = type === "error" ? "🚫" : type === "warn" ? "⚠️" : "✅";
+  toast.style.cssText = `background:${bg}; color:#fff; padding:14px 20px; border-radius:12px; font-weight:700; font-size:14px; box-shadow:0 10px 25px rgba(0,0,0,0.18); display:flex; align-items:center; gap:10px; min-width:260px; max-width:380px; animation:fadeIn 0.25s ease;`;
+  toast.innerHTML = `<span style="font-size:18px;">${icon}</span><span>${msg}</span>`;
+  box.appendChild(toast);
+  setTimeout(() => {
+    toast.style.opacity = "0";
+    toast.style.transition = "0.3s";
+    setTimeout(() => toast.remove(), 300);
+  }, 3800);
+};
 
 // 1. حقن لوجو الموقع في تبويب المتصفح تلقائياً في كل الصفحات
 (function injectEmeryFavicon() {

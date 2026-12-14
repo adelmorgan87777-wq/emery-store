@@ -1530,6 +1530,51 @@ function injectCustomColorCreator() {
     });
 }
 
+// رسم جميع الألوان المبتكرة المحفوظة داخل قائمة ألوان النموذج تلقائياً
+function renderSavedCustomColorsInAdmin() {
+    const customColors = JSON.parse(localStorage.getItem('emery_custom_colors_map') || '{}');
+    const entries = Object.entries(customColors);
+    if (entries.length === 0) return;
+
+    // البحث عن حاوية أزرار الألوان الأصلية في نموذج إضافة/تعديل الموديل (التي تحتوي على أبيض / أسود)
+    const colorCheckboxes = Array.from(document.querySelectorAll('input[type="checkbox"]')).filter(cb => {
+        const lbl = (cb.parentElement ? cb.parentElement.innerText : '').trim();
+        return lbl === 'أبيض' || lbl === 'أسود' || lbl === 'بيج' || lbl === 'أحمر';
+    });
+
+    if (colorCheckboxes.length === 0) return;
+    const sampleItem = colorCheckboxes[0].closest('label, div');
+    const container = sampleItem ? sampleItem.parentElement : null;
+    if (!container) return;
+
+    entries.forEach(([name, hex]) => {
+        if (container.querySelector(`[data-custom-color="${name}"]`)) return;
+
+        const newItem = sampleItem.cloneNode(true);
+        newItem.setAttribute('data-custom-color', name);
+        const cb = newItem.querySelector('input[type="checkbox"]');
+        if (cb) {
+            cb.value = name;
+            cb.checked = false;
+            cb.removeAttribute('id');
+        }
+
+        // تحديث دائرة اللون والنص بداخل الزر المستنسخ
+        const dot = newItem.querySelector('span[style*="background"], span[style*="border-radius"]');
+        if (dot) dot.style.background = hex;
+
+        newItem.childNodes.forEach(node => {
+            if (node.nodeType === Node.TEXT_NODE && node.textContent.trim()) {
+                node.textContent = ' ' + name + ' ';
+            }
+        });
+        const textSpan = Array.from(newItem.querySelectorAll('span')).find(s => s !== dot && s.innerText.trim());
+        if (textSpan) textSpan.innerText = name;
+
+        container.appendChild(newItem);
+    });
+}
+
 window.createAndApplyEmeryColor = function() {
     const hex = document.getElementById('newCustomColorHex').value.trim();
     const name = document.getElementById('newCustomColorName').value.trim();
@@ -1539,41 +1584,28 @@ window.createAndApplyEmeryColor = function() {
         return;
     }
 
-    // 1. حفظ اللون الجديد في قاموس ألوان المتجر (ليتعرف عليه الموقع كدائرة ملونة بالاسم)
     const customColors = JSON.parse(localStorage.getItem('emery_custom_colors_map') || '{}');
     customColors[name] = hex;
     localStorage.setItem('emery_custom_colors_map', JSON.stringify(customColors));
 
-    // 2. إضافته تلقائياً إلى قائمة الألوان المختارة في واجهة الأدمن إن وُجدت
-    const colorSelect = document.querySelector('select[id*="color"], select[name*="color"]');
-    if (colorSelect) {
-        const opt = document.createElement('option');
-        opt.value = name;
-        opt.text = `${name} (${hex})`;
-        opt.selected = true;
-        colorSelect.appendChild(opt);
-        colorSelect.dispatchEvent(new Event('change'));
+    // رسم اللون فوراً في قائمة ألوان النموذج وتحديده
+    renderSavedCustomColorsInAdmin();
+    const addedItem = document.querySelector(`[data-custom-color="${name}"] input[type="checkbox"]`);
+    if (addedItem) {
+        addedItem.checked = true;
+        addedItem.dispatchEvent(new Event('change', { bubbles: true }));
     }
 
-    // 3. إضافته كبطاقة لون جاهزة في حاوية ألوان الموديل إن كانت تعتمد على أزرار/بطاقات
-    const colorGrid = document.querySelector('#modelColorsGrid, .colors-selector, [id*="colorsList"]');
-    if (colorGrid) {
-        const chip = document.createElement('label');
-        chip.style.cssText = 'display:inline-flex; align-items:center; gap:6px; padding:6px 12px; border:1px solid #881337; background:#fff; border-radius:20px; margin:4px; cursor:pointer; font-weight:700; font-size:13px;';
-        chip.innerHTML = `<input type="checkbox" checked value="${name}" data-hex="${hex}"><span style="width:16px; height:16px; border-radius:50%; background:${hex}; display:inline-block; border:1px solid #cbd5e1;"></span><span>${name}</span>`;
-        colorGrid.appendChild(chip);
-    }
-
-    // 4. مزامنة قاموس الألوان للسحابة ليظهر في كل صفحات المتجر فوراً
     if (typeof window.forcePushEmeryToCloud === 'function') {
         window.forcePushEmeryToCloud(false);
     }
 
     document.getElementById('newCustomColorName').value = '';
-    alert(`✅ تم ابتكار لون "${name}" (${hex}) وحفظه! يمكنك الآن اختياره وتحديد صوره.`);
+    alert(`✅ تم إضافة اللون "${name}" (${hex}) إلى قائمة الألوان بنجاح!`);
 };
 
-setInterval(injectCustomColorCreator, 600);
+setInterval(renderSavedCustomColorsInAdmin, 500);
+
 // ربط زر "مزامنة للسحابة الآن" مباشرة بالسحابة الجديدة وإلغاء أي دالة قديمة
 window.forcePushEmeryToCloud = async function(showAlert = true) {
     try {

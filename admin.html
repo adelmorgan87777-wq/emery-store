@@ -1536,44 +1536,87 @@ function renderSavedCustomColorsInAdmin() {
     const entries = Object.entries(customColors);
     if (entries.length === 0) return;
 
-    // البحث عن حاوية أزرار الألوان الأصلية في نموذج إضافة/تعديل الموديل (التي تحتوي على أبيض / أسود)
-    const colorCheckboxes = Array.from(document.querySelectorAll('input[type="checkbox"]')).filter(cb => {
-        const lbl = (cb.parentElement ? cb.parentElement.innerText : '').trim();
-        return lbl === 'أبيض' || lbl === 'أسود' || lbl === 'بيج' || lbl === 'أحمر';
-    });
-
-    if (colorCheckboxes.length === 0) return;
-    const sampleItem = colorCheckboxes[0].closest('label, div');
-    const container = sampleItem ? sampleItem.parentElement : null;
-    if (!container) return;
-
-    entries.forEach(([name, hex]) => {
-        if (container.querySelector(`[data-custom-color="${name}"]`)) return;
-
-        const newItem = sampleItem.cloneNode(true);
-        newItem.setAttribute('data-custom-color', name);
-        const cb = newItem.querySelector('input[type="checkbox"]');
-        if (cb) {
-            cb.value = name;
-            cb.checked = false;
-            cb.removeAttribute('id');
+    // 1. حقن الألوان المبتكرة في أي قائمة منسدلة (<select>) تحتوي على ألوان (أبيض / أسود / بيج)
+    document.querySelectorAll('select').forEach(sel => {
+        const optsText = Array.from(sel.options).map(o => o.text.trim()).join(' ');
+        if (optsText.includes('أبيض') || optsText.includes('أسود') || optsText.includes('بيج')) {
+            entries.forEach(([name, hex]) => {
+                if (!Array.from(sel.options).some(o => o.value === name || o.text.includes(name))) {
+                    const opt = document.createElement('option');
+                    opt.value = name;
+                    opt.text = `${name}`;
+                    opt.setAttribute('data-hex', hex);
+                    sel.appendChild(opt);
+                }
+            });
         }
-
-        // تحديث دائرة اللون والنص بداخل الزر المستنسخ
-        const dot = newItem.querySelector('span[style*="background"], span[style*="border-radius"]');
-        if (dot) dot.style.background = hex;
-
-        newItem.childNodes.forEach(node => {
-            if (node.nodeType === Node.TEXT_NODE && node.textContent.trim()) {
-                node.textContent = ' ' + name + ' ';
-            }
-        });
-        const textSpan = Array.from(newItem.querySelectorAll('span')).find(s => s !== dot && s.innerText.trim());
-        if (textSpan) textSpan.innerText = name;
-
-        container.appendChild(newItem);
     });
+
+    // 2. حقن الألوان المبتكرة في حاوية الأزرار أو مربعات الاختيار (إن وُجدت)
+    const colorItems = Array.from(document.querySelectorAll('label, button, div[onclick], span[onclick]')).filter(el => {
+        const lbl = (el.innerText || '').trim();
+        return (lbl === 'أبيض' || lbl === 'أسود' || lbl === 'بيج' || lbl === 'أحمر') && !el.closest('#emery-custom-color-creator');
+    });
+
+    if (colorItems.length > 0) {
+        const sampleItem = colorItems[0];
+        const container = sampleItem.parentElement;
+        if (container) {
+            entries.forEach(([name, hex]) => {
+                if (container.querySelector(`[data-custom-color="${name}"]`)) return;
+
+                const newItem = sampleItem.cloneNode(true);
+                newItem.setAttribute('data-custom-color', name);
+                const cb = newItem.querySelector('input[type="checkbox"], input[type="radio"]');
+                if (cb) {
+                    cb.value = name;
+                    cb.checked = false;
+                    cb.removeAttribute('id');
+                }
+
+                const dot = newItem.querySelector('span[style*="background"], span[style*="border-radius"], i');
+                if (dot) dot.style.background = hex;
+
+                newItem.childNodes.forEach(node => {
+                    if (node.nodeType === Node.TEXT_NODE && node.textContent.trim()) {
+                        node.textContent = ' ' + name + ' ';
+                    }
+                });
+                const textSpan = Array.from(newItem.querySelectorAll('span')).find(s => s !== dot && s.innerText.trim());
+                if (textSpan) textSpan.innerText = name;
+
+                container.appendChild(newItem);
+            });
+        }
+    }
+
+    // 3. عرض الألوان المبتكرة كبطاقات تفاعلية أسفل أداة الابتكار مباشرةً لسهولة الاختيار والحذف
+    const creatorBox = document.getElementById('emery-custom-color-creator');
+    if (creatorBox) {
+        let previewBar = document.getElementById('emery-created-colors-bar');
+        if (!previewBar) {
+            previewBar = document.createElement('div');
+            previewBar.id = 'emery-created-colors-bar';
+            previewBar.style.cssText = 'width:100%; display:flex; flex-wrap:wrap; gap:8px; margin-top:8px; padding-top:8px; border-top:1px solid #fbcfe8;';
+            creatorBox.appendChild(previewBar);
+        }
+        previewBar.innerHTML = entries.map(([name, hex]) => `
+            <span style="display:inline-flex; align-items:center; gap:6px; background:#fff; border:1px solid #cbd5e1; padding:4px 10px; border-radius:20px; font-size:12px; font-weight:700;">
+                <span style="width:14px; height:14px; border-radius:50%; background:${hex}; border:1px solid #94a3b8; display:inline-block;"></span>
+                <span>${name}</span>
+                <button type="button" onclick="deleteEmeryCustomColor('${name}')" style="border:none; background:none; color:#dc2626; cursor:pointer; font-weight:900; padding:0 2px;" title="حذف اللون">✕</button>
+            </span>
+        `).join('');
+    }
 }
+
+window.deleteEmeryCustomColor = function(name) {
+    const customColors = JSON.parse(localStorage.getItem('emery_custom_colors_map') || '{}');
+    delete customColors[name];
+    localStorage.setItem('emery_custom_colors_map', JSON.stringify(customColors));
+    document.querySelectorAll(`[data-custom-color="${name}"]`).forEach(el => el.remove());
+    renderSavedCustomColorsInAdmin();
+};
 
 window.createAndApplyEmeryColor = function() {
     const hex = document.getElementById('newCustomColorHex').value.trim();

@@ -1498,49 +1498,42 @@ window.saveEmerySocialLinks = async function() {
 
 setInterval(injectSocialLinksAdminSection, 600);
 // أداة إنشاء ألوان مخصصة (اختيار درجة اللون + كتابة الاسم + إضافته فوراً للموديل أو المتجر)
+// 1. إظهار أداة ابتكار الألوان المخصصة فوق أو تحت "ألوان الموديل وصوره" بشكل دائم
 function injectCustomColorCreator() {
     if (document.getElementById('emery-custom-color-creator')) return;
 
-    // البحث عن حقل أو قسم الألوان داخل نموذج إضافة/تعديل الموديل
-    const colorTarget = document.querySelector('#modelColorsContainer, #colorsList, [id*="color"], [class*="color-box"]') 
-        || Array.from(document.querySelectorAll('div, fieldset')).find(el => {
-            const t = (el.innerText || '');
-            return (t.includes('الألوان المتاحة') || t.includes('إضافة لون')) && el.offsetHeight > 0 && el.offsetHeight < 600;
-        });
-
-    if (!colorTarget) return;
+    const addColorBtn = Array.from(document.querySelectorAll('button')).find(b => (b.innerText || '').trim().includes('إضافة لون جديد'));
+    const anchorRow = addColorBtn ? addColorBtn.parentElement : null;
+    if (!anchorRow || !anchorRow.parentNode) return;
 
     const creatorBox = document.createElement('div');
     creatorBox.id = 'emery-custom-color-creator';
-    creatorBox.style.cssText = 'background:#fdf2f8; border:1px dashed #be185d; border-radius:12px; padding:14px; margin:12px 0; display:flex; flex-wrap:wrap; gap:10px; align-items:center;';
+    creatorBox.style.cssText = 'background:#fdf2f8; border:1px dashed #be185d; border-radius:12px; padding:12px 16px; margin:12px 0; display:flex; flex-wrap:wrap; gap:10px; align-items:center; width:100%; box-sizing:border-box;';
     creatorBox.innerHTML = `
-        <div style="width:100%; font-weight:800; color:#881337; font-size:14px; margin-bottom:2px;">🎨 ابتكار لون جديد مخصص (اختر الدرجة واكتب الاسم):</div>
-        <div style="display:flex; align-items:center; gap:8px; background:#fff; padding:6px 10px; border-radius:8px; border:1px solid #cbd5e1;">
-            <input type="color" id="newCustomColorHex" value="#b91c1c" style="width:36px; height:32px; border:none; background:none; cursor:pointer; padding:0;" title="اضغط لاختيار درجة اللون">
-            <span id="newCustomColorCodeLabel" style="font-family:monospace; font-size:12px; color:#475569; direction:ltr;">#b91c1c</span>
+        <div style="width:100%; font-weight:800; color:#881337; font-size:14px;">🎨 ابتكار لون جديد مخصص (اختر الدرجة واكتب الاسم ليضاف في "درجات جاهزة..."):</div>
+        <div style="display:flex; align-items:center; gap:8px; background:#fff; padding:5px 10px; border-radius:8px; border:1px solid #cbd5e1;">
+            <input type="color" id="newCustomColorHex" value="#9333ea" style="width:34px; height:30px; border:none; background:none; cursor:pointer; padding:0;">
+            <span id="newCustomColorCodeLabel" style="font-family:monospace; font-size:12px; color:#475569; direction:ltr;">#9333ea</span>
         </div>
-        <input type="text" id="newCustomColorName" placeholder="اسم اللون (مثال: نبيتي غامق / كشمير / موف)" style="flex:1; min-width:180px; padding:9px 12px; border:1px solid #cbd5e1; border-radius:8px; font-size:13px;">
-        <button type="button" onclick="createAndApplyEmeryColor()" style="background:#881337; color:#fff; border:none; padding:9px 16px; border-radius:8px; font-weight:800; font-size:13px; cursor:pointer;">+ اعتماد وإضافة اللون</button>
+        <input type="text" id="newCustomColorName" placeholder="اسم اللون (مثال: موف / كشمير / نبيتي)" style="flex:1; min-width:180px; padding:9px 12px; border:1px solid #cbd5e1; border-radius:8px; font-size:13px;">
+        <button type="button" onclick="createAndApplyEmeryColor()" style="background:#881337; color:#fff; border:none; padding:9px 18px; border-radius:8px; font-weight:800; font-size:13px; cursor:pointer;">+ اعتماد وإضافة للقائمة</button>
     `;
 
-    colorTarget.parentNode.insertBefore(creatorBox, colorTarget.nextSibling);
+    anchorRow.parentNode.insertBefore(creatorBox, anchorRow.nextSibling);
 
     document.getElementById('newCustomColorHex').addEventListener('input', function() {
         document.getElementById('newCustomColorCodeLabel').innerText = this.value;
     });
 }
 
-// رسم جميع الألوان المبتكرة المحفوظة داخل قائمة ألوان النموذج تلقائياً
+// 2. إضافة الألوان المبتكرة تلقائياً إلى جميع قوائم "درجات جاهزة..."
 function renderSavedCustomColorsInAdmin() {
     const customColors = JSON.parse(localStorage.getItem('emery_custom_colors_map') || '{}');
     const entries = Object.entries(customColors);
-    if (entries.length === 0) return;
 
-    // 1. حقن الألوان المبتكرة داخل جميع قوائم "درجات جاهزة..." في النموذج
     document.querySelectorAll('select').forEach(sel => {
         const optsText = Array.from(sel.options).map(o => o.text.trim()).join(' ');
         if (optsText.includes('درجات جاهزة') || optsText.includes('ميكس') || optsText.includes('مشجر')) {
-            // استنساخ صيغة القيمة من خيار "أحمر" أو "كحلي" لضمان توافقها مع كود الأدمن الأصلي
             const sampleOpt = Array.from(sel.options).find(o => o.value && o.value.includes('#'));
             const usesPipeFormat = Boolean(sampleOpt);
 
@@ -1555,9 +1548,8 @@ function renderSavedCustomColorsInAdmin() {
         }
     });
 
-    // 2. عرض بطاقات الألوان المبتكرة أسفل أداة الابتكار مع زر حذف
     const creatorBox = document.getElementById('emery-custom-color-creator');
-    if (creatorBox) {
+    if (creatorBox && entries.length > 0) {
         let previewBar = document.getElementById('emery-created-colors-bar');
         if (!previewBar) {
             previewBar = document.createElement('div');
@@ -1569,12 +1561,13 @@ function renderSavedCustomColorsInAdmin() {
             <span style="display:inline-flex; align-items:center; gap:6px; background:#fff; border:1px solid #cbd5e1; padding:4px 10px; border-radius:20px; font-size:12px; font-weight:700;">
                 <span style="width:14px; height:14px; border-radius:50%; background:${hex}; border:1px solid #94a3b8; display:inline-block;"></span>
                 <span>${name}</span>
-                <button type="button" onclick="deleteEmeryCustomColor('${name}')" style="border:none; background:none; color:#dc2626; cursor:pointer; font-weight:900; padding:0 2px;" title="حذف اللون">✕</button>
+                <button type="button" onclick="deleteEmeryCustomColor('${name}')" style="border:none; background:none; color:#dc2626; cursor:pointer; font-weight:900; padding:0 2px;">✕</button>
             </span>
         `).join('');
     }
 }
 
+// 3. حفظ اللون الجديد وتحديده فوراً في قائمة "درجات جاهزة..."
 window.createAndApplyEmeryColor = function() {
     const hex = document.getElementById('newCustomColorHex').value.trim();
     const name = document.getElementById('newCustomColorName').value.trim();
@@ -1588,23 +1581,42 @@ window.createAndApplyEmeryColor = function() {
     customColors[name] = hex;
     localStorage.setItem('emery_custom_colors_map', JSON.stringify(customColors));
 
-    // إضافته فوراً لقائمة "درجات جاهزة..." واختياره تلقائياً ليملأ خانة الاسم والدائرة
     renderSavedCustomColorsInAdmin();
-    document.querySelectorAll('select').forEach(sel => {
-        const targetOpt = Array.from(sel.options).find(o => o.text.trim() === name);
+
+    // اختيار اللون الجديد تلقائياً في القائمة المنسدلة "درجات جاهزة..."
+    const selects = Array.from(document.querySelectorAll('select')).filter(s =>
+        Array.from(s.options).some(o => o.text.trim() === name)
+    );
+    if (selects.length > 0) {
+        const lastSelect = selects[selects.length - 1];
+        const targetOpt = Array.from(lastSelect.options).find(o => o.text.trim() === name);
         if (targetOpt) {
-            sel.value = targetOpt.value;
-            sel.dispatchEvent(new Event('change', { bubbles: true }));
+            lastSelect.value = targetOpt.value;
+            lastSelect.dispatchEvent(new Event('change', { bubbles: true }));
         }
-    });
+    }
 
     if (typeof window.forcePushEmeryToCloud === 'function') {
         window.forcePushEmeryToCloud(false);
     }
 
     document.getElementById('newCustomColorName').value = '';
-    alert(`✅ تم إضافة "${name}" (${hex}) لقائمة "درجات جاهزة..." واختياره تلقائياً!`);
+    alert(`✅ تم إضافة "${name}" (${hex}) لقائمة "درجات جاهزة..." بنجاح!`);
 };
+
+window.deleteEmeryCustomColor = function(name) {
+    const customColors = JSON.parse(localStorage.getItem('emery_custom_colors_map') || '{}');
+    delete customColors[name];
+    localStorage.setItem('emery_custom_colors_map', JSON.stringify(customColors));
+    const bar = document.getElementById('emery-created-colors-bar');
+    if (bar) bar.remove();
+    renderSavedCustomColorsInAdmin();
+};
+
+setInterval(() => {
+    injectCustomColorCreator();
+    renderSavedCustomColorsInAdmin();
+}, 400);
 
     </script>
     <script src="firebase-sync.js?v=350"></script>

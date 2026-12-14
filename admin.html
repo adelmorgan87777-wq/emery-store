@@ -1617,6 +1617,44 @@ setInterval(() => {
     injectCustomColorCreator();
     renderSavedCustomColorsInAdmin();
 }, 400);
+// تحديث دائرة اللون وخانة اسم اللون تلقائياً عند اختيار أي لون مبتكر من قائمة "درجات جاهزة..."
+document.addEventListener('change', function(e) {
+    const sel = e.target;
+    if (!sel || sel.tagName !== 'SELECT') return;
+
+    const selectedOpt = sel.options[sel.selectedIndex];
+    if (!selectedOpt) return;
+
+    const colorName = selectedOpt.text.trim();
+    const customColors = JSON.parse(localStorage.getItem('emery_custom_colors_map') || '{}');
+    const hex = customColors[colorName];
+    if (!hex) return;
+
+    // العثور على صف اللون المحيط بالقائمة المنسدلة وتحديث الدائرة وخانة الاسم بداخل الصف
+    const colorRow = sel.closest('div[style*="border"], .color-row, .variant-row') || sel.parentElement;
+    if (!colorRow) return;
+
+    // 1. تحديث دائرة اللون (سواء كانت input[type="color"] أو span/div)
+    const colorInput = colorRow.querySelector('input[type="color"]');
+    if (colorInput) {
+        colorInput.value = hex;
+        colorInput.dispatchEvent(new Event('input', { bubbles: true }));
+    }
+    const colorCircle = colorRow.querySelector('span[style*="border-radius"], div[style*="border-radius"]');
+    if (colorCircle && !colorCircle.querySelector('input, select')) {
+        colorCircle.style.backgroundColor = hex;
+    }
+
+    // 2. تحديث خانة اسم اللون داخل نفس الصف
+    const nameInput = Array.from(colorRow.querySelectorAll('input[type="text"]')).find(inp => {
+        const ph = (inp.placeholder || '');
+        return !ph.includes('مسارات') && !ph.includes('صور');
+    });
+    if (nameInput) {
+        nameInput.value = colorName;
+        nameInput.dispatchEvent(new Event('input', { bubbles: true }));
+    }
+}, true);
 
     </script>
     <script src="firebase-sync.js?v=350"></script>

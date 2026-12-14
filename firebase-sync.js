@@ -693,20 +693,26 @@ function applyEmeryCustomColorSwatches() {
 
 setInterval(applyEmeryCustomColorSwatches, 700);
 // تقليص وصف المنتجات داخل بطاقات الشبكة فقط وتركه كاملاً في صفحة التفاصيل أو نافذة المعاينة
+// تقليص وصف المنتجات بصرياً (CSS) داخل بطاقات الرئيسية والأقسام فقط دون قص النص الأصلي
 function truncateCatalogDescriptions() {
   if (window.location.pathname.includes("product")) return;
 
   document.querySelectorAll("p, div").forEach((el) => {
     if (el.children.length === 0) {
       const txt = (el.textContent || "").trim();
-      // استهداف الوصف الطويل داخل البطاقات مع استثناء نوافذ المعاينة السريعة والهيدر والفوتر
       if (
         txt.length > 85 &&
         !el.closest(
-          'footer, .footer, header, nav, #about, .about, [class*="modal"], [id*="modal"], [class*="quick"], [id*="quick"]',
+          'footer, .footer, header, nav, #about, .about, [class*="modal"], [id*="modal"]',
         )
       ) {
-        el.textContent = txt.slice(0, 75).trim() + "...";
+        el.style.display = "-webkit-box";
+        el.style.webkitLineClamp = "2";
+        el.style.webkitBoxOrient = "vertical";
+        el.style.overflow = "hidden";
+        el.style.textOverflow = "ellipsis";
+        el.style.lineHeight = "1.5";
+        el.style.maxHeight = "3em";
       }
     }
   });

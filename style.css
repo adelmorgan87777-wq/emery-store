@@ -982,3 +982,16 @@ a.whatsapp-float:hover {
   font-weight: 700;
   margin-right: 4px;
 }
+/* تقليص وصف المنتج في الصفحة الرئيسية وصفحة المنتجات إلى سطرين فقط */
+body:not(.product-page) .product-card p,
+body:not(.product-page) .product-desc,
+body:not(.product-page) .card-desc {
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  line-height: 1.5;
+  max-height: 3em;
+}

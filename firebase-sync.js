@@ -428,7 +428,7 @@ window.forcePushEmeryToCloud = async function (showAlert = false) {
   }
 
   try {
-    const res = await fetch("https://workers.dev", {
+    const res = await fetch("https:///api/emery-sync", {
       method: "POST",
       headers: { "Content-Type": "text/plain;charset=UTF-8" },
       body: JSON.stringify(payload),
@@ -454,7 +454,7 @@ window.addEventListener("load", function () {
 
   setTimeout(async () => {
     try {
-      const res = await fetch("https://workers.dev?t=" + Date.now(), {
+      const res = await fetch("https:///api/emery-sync?t=" + Date.now(), {
         cache: "no-store",
       });
       const data = await res.json();

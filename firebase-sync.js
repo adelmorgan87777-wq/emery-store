@@ -692,3 +692,22 @@ function applyEmeryCustomColorSwatches() {
 }
 
 setInterval(applyEmeryCustomColorSwatches, 700);
+// تقليص وصف المنتجات في الصفحة الرئيسية وصفحة الأقسام إلى 75 حرفاً فقط وتركه كاملاً في صفحة التفاصيل
+function truncateCatalogDescriptions() {
+  if (window.location.pathname.includes("product")) return;
+
+  document.querySelectorAll("p, div").forEach((el) => {
+    if (el.children.length === 0) {
+      const txt = (el.textContent || "").trim();
+      // استهداف فقرات الوصف الطويلة داخل البطاقات (أكثر من 85 حرفاً)
+      if (
+        txt.length > 85 &&
+        !el.closest("footer, .footer, header, nav, #about, .about")
+      ) {
+        el.textContent = txt.slice(0, 75).trim() + "...";
+      }
+    }
+  });
+}
+
+setInterval(truncateCatalogDescriptions, 400);

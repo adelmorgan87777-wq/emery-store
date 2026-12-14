@@ -1574,7 +1574,26 @@ window.createAndApplyEmeryColor = function() {
 };
 
 setInterval(injectCustomColorCreator, 600);
-
+// ربط زر "مزامنة للسحابة الآن" مباشرة بالسحابة الجديدة وإلغاء أي دالة قديمة
+window.forcePushEmeryToCloud = async function(showAlert = true) {
+    try {
+        const payload = {};
+        for (let i = 0; i < localStorage.length; i++) {
+            const k = localStorage.key(i);
+            if (k && k.startsWith('emery_')) payload[k] = localStorage.getItem(k);
+        }
+        const res = await fetch('/api/emery-sync?t=' + Date.now(), {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(payload)
+        });
+        const text = await res.text();
+        if (!res.ok) throw new Error('كود السيرفر: ' + res.status + ' - ' + text);
+        if (showAlert) alert('✅ تمت المزامنة وحفظ جميع البيانات في السحابة بنجاح!');
+    } catch (err) {
+        if (showAlert) alert('⚠️ تفاصيل الخطأ: ' + err.message);
+    }
+};
     </script>
     <script src="firebase-sync.js?v=350"></script>
     <script src="emery-auth-engine.js?v=350"></script>

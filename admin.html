@@ -1619,6 +1619,7 @@ setInterval(() => {
 }, 400);
 // تحديث دائرة اللون وخانة اسم اللون تلقائياً عند اختيار أي لون مبتكر من قائمة "درجات جاهزة..."
 // تحديث دائرة اللون وخانة اسم اللون تلقائياً عند اختيار أي لون مبتكر من قائمة "درجات جاهزة..."
+// تحديث دائرة اللون ومربع اسم اللون فوراً بعد أي تغيير في قائمة "درجات جاهزة..."
 document.addEventListener('change', function(e) {
     const sel = e.target;
     if (!sel || sel.tagName !== 'SELECT') return;
@@ -1631,39 +1632,36 @@ document.addEventListener('change', function(e) {
     const hex = customColors[colorName];
     if (!hex) return;
 
-    // الصعود لحاوية بطاقة اللون الكاملة (التي تحتوي على زر "حذف" و "الأساسي")
-    let colorCard = sel.parentElement;
-    while (colorCard && colorCard.parentElement && !(colorCard.innerText || '').includes('حذف')) {
-        colorCard = colorCard.parentElement;
+    // الصعود لأقرب حاوية تجمع القائمة المنسدلة مع مربع اسم اللون
+    let row = sel.parentElement;
+    while (row && row.parentElement && row.querySelectorAll('input').length < 2) {
+        row = row.parentElement;
     }
-    if (!colorCard) return;
+    if (!row) return;
 
-    // 1. تحديث جميع مدخلات الألوان (input[type="color"]) والدوائر المرئية داخل البطاقة
-    colorCard.querySelectorAll('input[type="color"]').forEach(inp => {
-        inp.value = hex;
-        inp.dispatchEvent(new Event('input', { bubbles: true }));
-        inp.dispatchEvent(new Event('change', { bubbles: true }));
-    });
+    setTimeout(() => {
+        // 1. تحديث دائرة اللون (input[type="color"] وأي عنصر دائري بداخل الصف)
+        row.querySelectorAll('input[type="color"]').forEach(inp => {
+            inp.value = hex;
+            inp.dispatchEvent(new Event('input', { bubbles: true }));
+            inp.dispatchEvent(new Event('change', { bubbles: true }));
+        });
+        row.querySelectorAll('span, div, label').forEach(el => {
+            if (el.offsetWidth >= 16 && el.offsetWidth <= 48 && el.offsetHeight >= 16 && el.offsetHeight <= 48 && !el.querySelector('select, button, input[type="text"]')) {
+                el.style.setProperty('background', hex, 'important');
+                el.style.setProperty('background-color', hex, 'important');
+            }
+        });
 
-    colorCard.querySelectorAll('span, div, label').forEach(el => {
-        const w = el.offsetWidth;
-        const h = el.offsetHeight;
-        if (w >= 18 && w <= 45 && h >= 18 && h <= 45 && !el.querySelector('select, button')) {
-            el.style.setProperty('background', hex, 'important');
-            el.style.setProperty('background-color', hex, 'important');
+        // 2. تحديث أول مربع نصي مخصص لاسم اللون (تجاهل مربع مسارات الصور)
+        const textInputs = Array.from(row.querySelectorAll('input[type="text"]'));
+        const nameBox = textInputs.find(inp => !(inp.placeholder || '').includes('مسارات') && !(inp.placeholder || '').includes('صور')) || textInputs[0];
+        if (nameBox) {
+            nameBox.value = colorName;
+            nameBox.dispatchEvent(new Event('input', { bubbles: true }));
+            nameBox.dispatchEvent(new Event('change', { bubbles: true }));
         }
-    });
-
-    // 2. تحديث خانة اسم اللون داخل البطاقة
-    const nameInput = Array.from(colorCard.querySelectorAll('input[type="text"]')).find(inp => {
-        const ph = (inp.placeholder || '');
-        return !ph.includes('مسارات') && !ph.includes('صور');
-    });
-    if (nameInput) {
-        nameInput.value = colorName;
-        nameInput.dispatchEvent(new Event('input', { bubbles: true }));
-        nameInput.dispatchEvent(new Event('change', { bubbles: true }));
-    }
+    }, 30);
 }, true);
 
     </script>
